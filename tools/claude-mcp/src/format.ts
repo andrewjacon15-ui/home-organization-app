@@ -34,6 +34,8 @@ export interface Item {
   memberId: string | null
   categoryId: string | null
   order: number
+  /** A step under another item on the list (the app's sub-items). */
+  parentId?: string | null
 }
 
 export interface List {
@@ -134,15 +136,22 @@ export function upcoming(list: Countdown[], today: string): string[] {
 
 /** Open items on a list, grouped the way the app shows them. */
 export function listText(list: List, items: Item[], people: Person[]): string {
-  const open = [...items].sort((a, b) => a.order - b.order)
+  const sorted = [...items].sort((a, b) => a.order - b.order)
+  // Steps go in brackets after their to-do ("Guest bathroom (steps: Paint the trim, Caulk)").
+  const ids = new Set(sorted.map((i) => i.id))
+  const isStep = (i: Item) => !!i.parentId && i.parentId !== i.id && ids.has(i.parentId) && !sorted.find((p) => p.id === i.parentId)?.parentId
+  const open = sorted.filter((i) => !isStep(i))
+  const steps = new Map<string, string[]>()
+  for (const s of sorted.filter(isStep)) steps.set(s.parentId!, [...(steps.get(s.parentId!) ?? []), s.text])
   const out = [`${list.title} (${open.length} to get)`]
   if (!open.length) return out[0]
   const groups = new Map<string, string[]>()
   const add = (g: string, t: string) => groups.set(g, [...(groups.get(g) ?? []), t])
   for (const i of open) {
+    const text = steps.has(i.id) ? `${i.text} (steps: ${steps.get(i.id)!.join(', ')})` : i.text
     const person = list.sections && i.memberId ? people.find((p) => p.id === i.memberId) : undefined
     const cat = list.categories.find((c) => c.id === i.categoryId)
-    add(person ? firstName(person) : (cat?.name ?? (list.categories.length ? 'Other' : '')), i.text)
+    add(person ? firstName(person) : (cat?.name ?? (list.categories.length ? 'Other' : '')), text)
   }
   for (const [g, texts] of groups) out.push(g ? `${g}: ${texts.join(', ')}` : texts.join(', '))
   return out.join('\n')

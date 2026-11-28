@@ -4,7 +4,8 @@ import { itemOwner, personFor, readPeopleDefault } from '../../lib/peopleView'
 import type { Member } from '../../types'
 import { useSettings } from '../settings/SettingsContext'
 import { addListItem } from './addItem'
-import { addAisles, addCategories, clearCompleted, createList, deleteCategory, deleteItem, deleteList, ensureDefaultLists, groceryListId, learnCategory, moveCategory, moveItem, needsAisles, setAutoSort, renameCategory, setItemDone, updateItem, updateList, watchItems, watchLists, type FamilyList, type ListItem } from './listsApi'
+import { keepWithParents, subItemsOf } from './tree'
+import { addAisles, addCategories, addItems, clearCompleted, createList, deleteCategory, deleteList, removeItems, setItemsDone, ensureDefaultLists, groceryListId, learnCategory, moveCategory, moveItem, needsAisles, setAutoSort, renameCategory, setItemDone, updateItem, updateList, watchItems, watchLists, type FamilyList, type ListItem } from './listsApi'
 import { ListsBoard } from './ListsBoard'
 import { useUndo } from '../../lib/undo'
 
@@ -24,7 +25,9 @@ export function ListsPage({ familyId, userId, members, show = 'lists' }: { famil
   const [view, setView] = useState(() => readPeopleDefault('lists'))
   const only = groceries ? null : personFor(view, userId, members.map((m) => m.id))
   // One person: just their items (their section, or shared items they added) and just their section.
-  const shownItems = only ? Object.fromEntries(Object.entries(items).map(([id, list]) => [id, list.filter((i) => itemOwner(i) === only)])) : items
+  // A to-do's steps show with it, whoever added them.
+  const shownItems = only ? Object.fromEntries(Object.entries(items).map(([id, list]) => [id, keepWithParents(list, (i) => itemOwner(i) === only)])) : items
+  const stepsOf = (l: FamilyList, i: ListItem) => (i.parentId ? [] : subItemsOf(items[l.id] ?? [], i.id))
   const shownMembers = only ? members.filter((m) => m.id === only) : members
 
   useEffect(() => {
@@ -72,15 +75,26 @@ export function ListsPage({ familyId, userId, members, show = 'lists' }: { famil
         members={shownMembers}
         doneDays={settings.listDoneDays}
         onAdd={(l, text, memberId, categoryId) => addListItem({ familyId, userId, list: l, items: items[l.id] ?? [], text, memberId, categoryId, keepDays: settings.listDoneDays, offer, report })}
-        onToggle={(l, i) => setItemDone(familyId, l.id, i.id, !i.done, settings.listDoneDays).catch(report)}
+        onAddSub={(l, parent, text) => addItems(familyId, l.id, userId, [text], parent.memberId ?? null, { categoryId: parent.categoryId ?? null, parentId: parent.id }).catch(report)}
+        onToggle={(l, i) => {
+          // Checking off a to-do checks off its steps too (Undo puts them all back).
+          const open = i.done ? [] : stepsOf(l, i).filter((s) => !s.done)
+          if (!open.length) return void setItemDone(familyId, l.id, i.id, !i.done, settings.listDoneDays).catch(report)
+          const ids = [i.id, ...open.map((s) => s.id)]
+          setItemsDone(familyId, l.id, ids, true, settings.listDoneDays).catch(report)
+          offer(`Done: “${i.text}” and ${open.length} step${open.length === 1 ? '' : 's'}`, () => setItemsDone(familyId, l.id, ids, false))
+        }}
         onEditItem={(l, i, changes) => {
-          updateItem(familyId, l.id, i.id, changes).catch(report)
+          // Made a step of another to-do: it goes where that one is.
+          const parent = changes.parentId ? (items[l.id] ?? []).find((x) => x.id === changes.parentId) : undefined
+          const full = parent ? { ...changes, categoryId: parent.categoryId ?? null, memberId: parent.memberId ?? null } : changes
+          updateItem(familyId, l.id, i.id, full, stepsOf(l, i)).catch(report)
           // A grocery item moved to another category: next time it (and ones like it) file there.
           if (changes.categoryId !== undefined) learnCategory(familyId, l, changes.text ?? i.text, changes.categoryId).catch(report)
         }}
         onMoveItem={(l, i, to) => {
-          moveItem(familyId, l.id, i.id, to).catch(report)
-          if ((to.categoryId ?? null) !== (i.categoryId ?? null) && !to.memberId) learnCategory(familyId, l, i.text, to.categoryId).catch(report)
+          moveItem(familyId, l.id, i.id, to, stepsOf(l, i)).catch(report)
+          if ((to.categoryId ?? null) !== (i.categoryId ?? null) && !to.memberId && !to.parentId) learnCategory(familyId, l, i.text, to.categoryId).catch(report)
         }}
         onAddCategory={(l, name) => addCategories(familyId, l, [name]).catch(report)}
         onAutoSort={(l, on) => {
@@ -91,9 +105,11 @@ export function ListsPage({ familyId, userId, members, show = 'lists' }: { famil
         onMoveCategory={(l, id, by) => moveCategory(familyId, l, id, by).catch(report)}
         onDeleteCategory={(l, id) => deleteCategory(familyId, l, id, items[l.id] ?? []).then((r) => offer(`Removed “${l.categories?.find((c) => c.id === id)?.name ?? 'category'}”`, r), report)}
         onDelete={(l, i) => {
-          const { done, restore } = deleteItem(familyId, l.id, i)
+          // A to-do goes with its steps; Undo brings them all back.
+          const steps = stepsOf(l, i)
+          const { done, restore } = removeItems(familyId, l.id, [i, ...steps])
           done.catch(report)
-          offer(`Removed “${i.text}”`, restore)
+          offer(steps.length ? `Removed “${i.text}” and ${steps.length} step${steps.length === 1 ? '' : 's'}` : `Removed “${i.text}”`, restore)
         }}
         onClearDone={(l) => clearCompleted(familyId, l.id, items[l.id] ?? []).catch(report)}
         onRename={(l, title) => updateList(familyId, l.id, { title }).catch(report)}

@@ -902,6 +902,11 @@ describe('lists', () => {
     // Grocery items added from the meal plan remember the meals they're for.
     await assertSucceeds(setDoc(doc(db, `families/${FAM_A}/lists/l1/items/i3`), { ...item, text: '2 lb ground beef', meals: ['2026-10-25:dinner'] }))
     await assertFails(setDoc(doc(db, `families/${FAM_A}/lists/l1/items/i4`), { ...item, text: 'Rice', meals: 'Sunday' }))
+    // A step under a to-do names it; never itself, and never something that isn't an id.
+    await assertSucceeds(setDoc(doc(db, `families/${FAM_A}/lists/l1/items/i5`), { ...item, text: 'Paint the trim', parentId: 'i2' }))
+    await assertFails(setDoc(doc(db, `families/${FAM_A}/lists/l1/items/i6`), { ...item, text: 'Loop', parentId: 'i6' }))
+    await assertFails(setDoc(doc(db, `families/${FAM_A}/lists/l1/items/i7`), { ...item, text: 'Odd', parentId: 7 }))
+    await assertFails(setDoc(doc(db, `families/${FAM_A}/lists/l1/items/i8`), { ...item, text: 'Long', parentId: 'x'.repeat(41) }))
     await assertFails(updateDoc(doc(db, `families/${FAM_A}/lists/l1/items/i2`), { expireAt: 'soon' }))
     await assertFails(updateDoc(doc(db, `families/${FAM_A}/lists/l1`), { categories: 'Produce' }))
     await assertSucceeds(updateDoc(doc(db, `families/${FAM_A}/lists/l1`), { title: 'Groceries', sections: true }))

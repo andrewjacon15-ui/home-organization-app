@@ -36,7 +36,8 @@ export function targetAt(x: number, y: number, dragId: string): DropTarget | nul
   const el = document.elementFromPoint(x, y) as HTMLElement | null
   const group = el?.closest<HTMLElement>('[data-drop-group]')
   if (!group) return null
-  const rows = [...group.querySelectorAll<HTMLElement>('[data-item-id]')].filter((r) => r.dataset.itemId !== dragId)
+  // Only this group's own rows: a to-do's steps are a group of their own inside it.
+  const rows = [...group.querySelectorAll<HTMLElement>('[data-item-id]')].filter((r) => r.dataset.itemId !== dragId && r.parentElement?.closest('[data-drop-group]') === group)
   const before = rows.find((r) => {
     const b = r.getBoundingClientRect()
     return y < b.top + b.height / 2
@@ -156,8 +157,10 @@ export function useItemDrag(onDrop: (id: string, target: DropTarget) => void) {
     onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
       if ((e.pointerType === 'mouse' && e.button !== 0) || active.current) return
       const pressed = e.target as HTMLElement
-      if (pressed.closest('input, .list-item__delete')) return
+      if (pressed.closest('input, .list-item__delete, .list-item__fold')) return
       const row = e.currentTarget
+      // A press on one of a to-do's steps moves that step, not the to-do around it.
+      if (pressed.closest('[data-item-id]') !== row) return
       const { clientX: x, clientY: y, pointerId } = e
       const lift = () => {
         pending.current = null

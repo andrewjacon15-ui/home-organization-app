@@ -60,6 +60,14 @@ describe('lists', () => {
     ]
     expect(f.listText(grocery, items, people)).toBe('Grocery List (3 to get)\nProduce: Limes\nDairy & Eggs: Milk\nOther: Napkins')
     expect(f.listText(todo, [{ id: '4', text: 'Passport', memberId: 'l', categoryId: null, order: 1 }], people)).toBe('To-Do List (1 to get)\nLydia: Passport')
+    // Steps under a to-do go with it.
+    const steps: f.Item[] = [
+      { id: '5', text: 'Guest bathroom', memberId: null, categoryId: null, order: 1 },
+      { id: '6', text: 'Paint the trim', memberId: null, categoryId: null, order: 2, parentId: '5' },
+      { id: '7', text: 'Caulk', memberId: null, categoryId: null, order: 3, parentId: '5' },
+      { id: '8', text: 'Lost step', memberId: null, categoryId: null, order: 4, parentId: 'gone' },
+    ]
+    expect(f.listText({ ...todo, sections: false }, steps, people)).toBe('To-Do List (2 to get)\nGuest bathroom (steps: Paint the trim, Caulk), Lost step')
   })
 
   it('finds lists, people and items by the names people use', () => {

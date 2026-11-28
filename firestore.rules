@@ -352,8 +352,10 @@ service cloud.firestore {
             let d = request.resource.data;
             // expireAt: set when checked off; a TTL policy deletes the item then (firestore.indexes.json).
             // meals: the planned meals ("YYYY-MM-DD:slot") a grocery item was added for.
-            return onlyKeys(['text', 'done', 'memberId', 'order', 'createdBy', 'createdAt', 'doneAt', 'updatedAt', 'categoryId', 'expireAt', 'meals'])
+            // parentId: a sub-item, the to-do on this list it's a step of.
+            return onlyKeys(['text', 'done', 'memberId', 'order', 'createdBy', 'createdAt', 'doneAt', 'updatedAt', 'categoryId', 'expireAt', 'meals', 'parentId'])
               && (!('meals' in d) || (d.meals is list && d.meals.size() <= 60))
+              && (!('parentId' in d) || (d.parentId is string && d.parentId.size() > 0 && d.parentId.size() <= 40 && d.parentId != itemId))
               && d.text is string && d.text.size() > 0 && d.text.size() <= 300
               && d.done is bool
               && (!('memberId' in d) || d.memberId == null || d.memberId is string)

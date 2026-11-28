@@ -39,6 +39,8 @@ export interface ListItem {
   categoryId?: string | null
   /** Grocery items from the meal plan: the meals they're for ("YYYY-MM-DD:slot"). */
   meals?: string[]
+  /** A sub-item: the to-do it's a step of ("Paint the trim" under "Guest bathroom"). One level deep. */
+  parentId?: string | null
 }
 
 const listsCol = (familyId: string) => collection(db, 'families', familyId, 'lists')
@@ -65,7 +67,7 @@ export function watchItems(familyId: string, listId: string, onChange: (items: L
     onChange(
       snap.docs.map((d) => {
         const x = d.data()
-        return { id: d.id, text: x.text, done: !!x.done, memberId: x.memberId ?? null, order: x.order ?? 0, createdBy: x.createdBy, categoryId: x.categoryId ?? null, ...(Array.isArray(x.meals) ? { meals: x.meals.map(String) } : {}) }
+        return { id: d.id, text: x.text, done: !!x.done, memberId: x.memberId ?? null, order: x.order ?? 0, createdBy: x.createdBy, categoryId: x.categoryId ?? null, ...(Array.isArray(x.meals) ? { meals: x.meals.map(String) } : {}), ...(typeof x.parentId === 'string' ? { parentId: x.parentId } : {}) }
       }),
     )
   })
@@ -115,7 +117,7 @@ export const sortsItself = (list: FamilyList | undefined): list is FamilyList =>
 /** A line to add, and (from the meal plan) the meals it's for, as "YYYY-MM-DD:slot". */
 export type NewItem = string | { text: string; meals?: string[] }
 
-export async function addItems(familyId: string, listId: string, userId: string, texts: NewItem[], memberId: string | null = null, opts: { categoryId?: string | null; list?: FamilyList } = {}) {
+export async function addItems(familyId: string, listId: string, userId: string, texts: NewItem[], memberId: string | null = null, opts: { categoryId?: string | null; list?: FamilyList; parentId?: string } = {}) {
   const clean = texts.map((t) => (typeof t === 'string' ? { text: t.trim() } : { ...t, text: t.text.trim() })).filter((t) => t.text)
   if (clean.length === 0) return
   const batch = writeBatch(db)
@@ -127,6 +129,7 @@ export async function addItems(familyId: string, listId: string, userId: string,
       done: false,
       memberId,
       categoryId: categoryId ?? null,
+      ...(opts.parentId ? { parentId: opts.parentId } : {}),
       order: base + i,
       ...(meals?.length ? { meals: meals.slice(0, 60) } : {}),
       createdBy: userId,
@@ -155,6 +158,7 @@ export function removeItems(familyId: string, listId: string, items: ListItem[])
           order: i.order,
           categoryId: i.categoryId ?? null,
           ...(i.meals?.length ? { meals: i.meals } : {}),
+          ...(i.parentId ? { parentId: i.parentId } : {}),
           ...(i.createdBy ? { createdBy: i.createdBy } : {}),
           createdAt: serverTimestamp(),
         })
@@ -230,9 +234,37 @@ export function setItemDone(familyId: string, listId: string, itemId: string, do
   return updateDoc(doc(itemsCol(familyId, listId), itemId), done ? { done, doneAt: serverTimestamp(), ...expiry } : { done, ...expiry })
 }
 
-/** Puts an item somewhere else on its list: a new place in the order, and maybe another category or person's section. */
-export function moveItem(familyId: string, listId: string, itemId: string, to: { order: number; categoryId: string | null; memberId: string | null }) {
-  return updateDoc(doc(itemsCol(familyId, listId), itemId), { order: to.order, categoryId: to.categoryId, memberId: to.memberId, updatedAt: serverTimestamp() })
+/** Checks several items off (or back on) at once: a to-do and its sub-items. */
+export function setItemsDone(familyId: string, listId: string, ids: string[], done: boolean, keepDays = 30) {
+  const batch = writeBatch(db)
+  const expiry = done && keepDays > 0 ? { expireAt: Timestamp.fromMillis(Date.now() + keepDays * 86_400_000) } : { expireAt: deleteField() }
+  for (const id of ids) batch.update(doc(itemsCol(familyId, listId), id), done ? { done, doneAt: serverTimestamp(), ...expiry } : { done, ...expiry })
+  return batch.commit()
+}
+
+export interface ItemPlace {
+  order: number
+  categoryId: string | null
+  memberId: string | null
+  /** The to-do it's now a step of; null = not under one. */
+  parentId?: string | null
+}
+
+/**
+ * Puts an item somewhere else on its list: a new place in the order, and maybe another category,
+ * person's section, or to-do to be a step of. Its own sub-items go with it.
+ */
+export function moveItem(familyId: string, listId: string, itemId: string, to: ItemPlace, subItems: ListItem[] = []) {
+  const batch = writeBatch(db)
+  batch.update(doc(itemsCol(familyId, listId), itemId), {
+    order: to.order,
+    categoryId: to.categoryId,
+    memberId: to.memberId,
+    ...(to.parentId !== undefined ? { parentId: to.parentId ?? deleteField() } : {}),
+    updatedAt: serverTimestamp(),
+  })
+  for (const s of subItems) batch.update(doc(itemsCol(familyId, listId), s.id), { categoryId: to.categoryId, memberId: to.memberId })
+  return batch.commit()
 }
 
 /** Most items a grocery list remembers. */
@@ -252,12 +284,29 @@ export function learnCategory(familyId: string, list: FamilyList, text: string, 
   return updateDoc(doc(listsCol(familyId), list.id), { learned: Object.fromEntries(Object.entries(learned).filter(([k]) => !drop.has(k))) })
 }
 
-/** Edit an item's wording, or move it to another category. */
-export function updateItem(familyId: string, listId: string, itemId: string, changes: { text?: string; categoryId?: string | null }) {
+export interface ItemChanges {
+  text?: string
+  categoryId?: string | null
+  memberId?: string | null
+  /** Make it a step of another to-do, or (null) not. */
+  parentId?: string | null
+}
+
+/** Edit an item's wording, move it to another category, or put it under another to-do. Its sub-items follow it to a new category. */
+export function updateItem(familyId: string, listId: string, itemId: string, changes: ItemChanges, subItems: ListItem[] = []) {
   const out: Record<string, unknown> = { updatedAt: serverTimestamp() }
   if (changes.text !== undefined) out.text = changes.text.trim().slice(0, 300)
   if (changes.categoryId !== undefined) out.categoryId = changes.categoryId
-  return updateDoc(doc(itemsCol(familyId, listId), itemId), out)
+  if (changes.memberId !== undefined) out.memberId = changes.memberId
+  if (changes.parentId !== undefined) out.parentId = changes.parentId ?? deleteField()
+  const follow: Record<string, unknown> = {}
+  if (changes.categoryId !== undefined) follow.categoryId = changes.categoryId
+  if (changes.memberId !== undefined) follow.memberId = changes.memberId
+  if (!subItems.length || !Object.keys(follow).length) return updateDoc(doc(itemsCol(familyId, listId), itemId), out)
+  const batch = writeBatch(db)
+  batch.update(doc(itemsCol(familyId, listId), itemId), out)
+  for (const s of subItems) batch.update(doc(itemsCol(familyId, listId), s.id), follow)
+  return batch.commit()
 }
 
 const newCategoryId = () => Math.random().toString(36).slice(2, 10)
