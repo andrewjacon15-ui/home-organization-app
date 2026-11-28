@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { choose } from '../../test-utils'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Member } from '../../types'
 import type { FamilyList, ListItem } from './listsApi'
 import { ListsBoard } from './ListsBoard'
@@ -25,6 +25,7 @@ afterEach(() => vi.restoreAllMocks())
 function setup(lists: FamilyList[] = [grocery, todo], data: Record<string, ListItem[]> = items) {
   const actions = {
     onAdd: vi.fn(),
+    onAddSub: vi.fn(),
     onToggle: vi.fn(),
     onDelete: vi.fn(),
     onClearDone: vi.fn(),
@@ -165,6 +166,78 @@ describe('ListsBoard', () => {
     expect(actions.onCreateList).toHaveBeenCalledWith('Packing list')
   })
 
+  it('gives each category of a to-do list its own add box, while grocery aisles keep theirs behind a +', async () => {
+    const house: FamilyList = { id: 'h', title: 'House Projects', kind: 'custom', sections: false, order: 2, categories: [{ id: 'in', name: 'Indoors' }, { id: 'out', name: 'Outdoors' }] }
+    const { actions, user } = setup([house], { h: [item('h1', 'Fix the corner cabinet', { categoryId: 'in' })] })
+    const outdoors = screen.getByRole('region', { name: 'Outdoors' })
+    expect(within(outdoors).queryByRole('button', { name: 'Add item to Outdoors' })).not.toBeInTheDocument()
+    await user.type(within(outdoors).getByLabelText('Add to Outdoors'), 'Mulch the backyard{Enter}')
+    expect(actions.onAdd).toHaveBeenCalledWith(house, 'Mulch the backyard', null, 'out')
+    // The box stays, empty, for the next one.
+    expect(within(outdoors).getByLabelText('Add to Outdoors')).toHaveValue('')
+  })
+
+  describe('steps under a to-do', () => {
+    const house: FamilyList = { id: 'h', title: 'House Projects', kind: 'custom', sections: false, order: 2, categories: [{ id: 'in', name: 'Indoors' }] }
+    const data = {
+      h: [
+        item('h1', 'Guest bathroom', { categoryId: 'in' }),
+        item('h2', 'Paint the trim', { categoryId: 'in', parentId: 'h1' }),
+        item('h3', 'Replace pocket door', { categoryId: 'in', parentId: 'h1' }),
+        item('h4', 'Buy paint', { categoryId: 'in', parentId: 'h1', done: true }),
+        item('h5', 'Order blinds', { categoryId: 'in' }),
+      ],
+    }
+    beforeEach(() => localStorage.removeItem('list-folds'))
+
+    it('shows steps under their to-do with how many are done, and folds them away', async () => {
+      const { actions, user } = setup([house], data)
+      const steps = screen.getByRole('group', { name: 'Steps for Guest bathroom' })
+      expect(within(steps).getByText('Paint the trim')).toBeInTheDocument()
+      expect(within(steps).getByRole('checkbox', { name: 'Uncheck Buy paint' })).toBeChecked()
+      // Steps aren't counted as to-dos of their own, and don't show again in Done.
+      expect(screen.getByLabelText('2 to do')).toBeInTheDocument()
+      expect(screen.queryByText(/^Done \(/)).not.toBeInTheDocument()
+      const fold = screen.getByRole('button', { name: 'Hide steps for Guest bathroom, 1 of 3 done' })
+      expect(fold).toHaveAttribute('aria-expanded', 'true')
+      await user.click(fold)
+      expect(screen.queryByText('Paint the trim')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Show steps for Guest bathroom, 1 of 3 done' })).toHaveAttribute('aria-expanded', 'false')
+      // Folding is remembered on this device.
+      expect(JSON.parse(localStorage.getItem('list-folds')!)).toEqual(['h1'])
+      await user.click(screen.getByRole('button', { name: /^Show steps for Guest bathroom/ }))
+      await user.type(screen.getByLabelText('Add a step to Guest bathroom'), 'Caulk the tub{Enter}')
+      expect(actions.onAddSub).toHaveBeenCalledWith(house, data.h[0], 'Caulk the tub')
+    })
+
+    it('adds the first steps from the editor, and makes a to-do a step of another', async () => {
+      const { actions, user } = setup([house], data)
+      await user.click(screen.getByRole('button', { name: 'Edit Order blinds' }))
+      await user.click(screen.getByRole('button', { name: 'Add steps' }))
+      await user.type(screen.getByLabelText('Add a step to Order blinds'), 'Measure windows{Enter}')
+      expect(actions.onAddSub).toHaveBeenCalledWith(house, data.h[4], 'Measure windows')
+
+      await user.click(screen.getByRole('button', { name: 'Edit Order blinds' }))
+      await choose(user, screen.getByRole('combobox', { name: 'Step of' }), 'h1')
+      expect(screen.queryByRole('combobox', { name: 'Category' })).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Save' }))
+      expect(actions.onEditItem).toHaveBeenCalledWith(house, data.h[4], { parentId: 'h1' })
+
+      // A step can be taken back out.
+      await user.click(screen.getByRole('button', { name: 'Edit Paint the trim' }))
+      await choose(user, screen.getByRole('combobox', { name: 'Step of' }), '')
+      await user.click(screen.getByRole('button', { name: 'Save' }))
+      expect(actions.onEditItem).toHaveBeenLastCalledWith(house, data.h[1], { parentId: null })
+    })
+
+    it('has no steps on a grocery list', async () => {
+      const { user } = setup()
+      await user.click(screen.getByRole('button', { name: 'Edit Milk' }))
+      expect(screen.queryByRole('button', { name: 'Add steps' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('combobox', { name: 'Step of' })).not.toBeInTheDocument()
+    })
+  })
+
   describe('press and hold to drag', () => {
     const shop: FamilyList = { ...grocery, categories: [{ id: 'p', name: 'Produce' }, { id: 'd', name: 'Dairy & Eggs' }] }
     const data = { grocery: [item('g1', 'Milk', { categoryId: 'd' }), item('g2', 'Limes', { categoryId: 'p' }), item('g3', 'Kale', { categoryId: 'p' }), item('g4', 'Napkins')] }
@@ -231,6 +304,42 @@ describe('ListsBoard', () => {
       pointer('pointerup', window, 12, 200)
       expect(actions.onMoveItem).toHaveBeenCalledWith(shop, data.grocery[3], { order: 4, categoryId: 'p', memberId: null })
       // The click that follows letting go is swallowed; use it up so the next test's clicks land.
+      fireEvent.click(document.body)
+    })
+
+    it('drags a to-do in among another one’s steps, and a step back out', () => {
+      const house: FamilyList = { id: 'h', title: 'House Projects', kind: 'custom', sections: false, order: 2 }
+      const rows = { h: [item('h1', 'Guest bathroom'), item('h2', 'Paint the trim', { parentId: 'h1' }), item('h5', 'Order blinds')] }
+      const { actions } = setup([house], rows)
+      const steps = screen.getByRole('group', { name: 'Steps for Guest bathroom' })
+      Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => steps })
+      const blinds = screen.getByText('Order blinds').closest('li')!
+      pointer('pointerdown', blinds.querySelector('.list-item__grip')!, 10, 10)
+      pointer('pointermove', window, 12, 200)
+      pointer('pointerup', window, 12, 200)
+      expect(actions.onMoveItem).toHaveBeenCalledWith(house, rows.h[2], { order: 3, categoryId: null, memberId: null, parentId: 'h1' })
+      fireEvent.click(document.body)
+
+      // A step dragged to the list's top stops being a step.
+      const top = document.querySelector('[data-drop-group="top"]')!
+      Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => top })
+      const paint = screen.getByText('Paint the trim').closest('li')!
+      pointer('pointerdown', paint.querySelector('.list-item__grip')!, 10, 10)
+      // Pressing a step lifts the step, not the to-do it's under.
+      expect(paint).toHaveClass('list-item--lifted')
+      expect(screen.getByText('Guest bathroom').closest('li')).not.toHaveClass('list-item--lifted')
+      pointer('pointermove', window, 12, 200)
+      pointer('pointerup', window, 12, 200)
+      expect(actions.onMoveItem).toHaveBeenLastCalledWith(house, rows.h[1], { order: 6, categoryId: null, memberId: null, parentId: null })
+      fireEvent.click(document.body)
+
+      // A to-do with steps can't become a step itself.
+      Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => steps })
+      const bath = screen.getByText('Guest bathroom').closest('li')!
+      pointer('pointerdown', bath.querySelector(':scope > .list-item__grip')!, 10, 10)
+      pointer('pointermove', window, 12, 200)
+      pointer('pointerup', window, 12, 200)
+      expect(actions.onMoveItem).toHaveBeenCalledTimes(2)
       fireEvent.click(document.body)
     })
 

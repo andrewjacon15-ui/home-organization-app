@@ -9,6 +9,7 @@ import {
   Check,
   ChefHat,
   ChevronDown,
+  ListTree,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -99,6 +100,7 @@ export const ArrowUpIcon = icon(ArrowUp)
 export const BookIcon = icon(BookOpen)
 export const ChefHatIcon = icon(ChefHat)
 export const ChevronDownIcon = icon(ChevronDown)
+export const SubItemsIcon = icon(ListTree)
 export const CloudRainIcon = icon(CloudRain)
 export const CollapseIcon = icon(Minimize2)
 export const DropletsIcon = icon(Droplets)

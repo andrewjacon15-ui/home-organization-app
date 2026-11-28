@@ -129,6 +129,7 @@ export class Household {
         id: d.id,
         text: String(d.get('text') ?? ''),
         memberId: d.get('memberId') ?? null,
+        parentId: typeof d.get('parentId') === 'string' ? (d.get('parentId') as string) : null,
         categoryId: d.get('categoryId') ?? null,
         order: Number(d.get('order') ?? 0),
       })),
