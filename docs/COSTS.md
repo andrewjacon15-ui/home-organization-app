@@ -75,6 +75,9 @@ Limits that aren't money:
 - In-app reminders watch the calendar only when event reminders are on, and chores only when
   chore reminders are on. Their calendar window moves once a day, not every hour (each move
   re-reads every event in it).
+- The Calendar tab and Home read events starting from two weeks before the first day shown,
+  plus, in a second small query, any that began earlier and are still going (a month-long
+  visit): usually none or a handful. Reminders don't make that second query.
 - The photo library is read on the wall tablet (for the screensaver) and while a photo screen
   is open, never in the background on phones.
 - The Meals tab, while it's open, keeps the lists, the grocery list's items and the kitchen
