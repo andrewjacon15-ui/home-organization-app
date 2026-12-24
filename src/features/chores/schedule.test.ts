@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Chore } from '../../types'
-import { completionChanges, dueLabel, occurrencesOn, occursOn, pruneCompletions, repeatLabel } from './schedule'
+import { completionChanges, dueLabel, occurrencesOn, occursOn, repeatLabel } from './schedule'
 
 const chore = (over: Partial<Chore> & Pick<Chore, 'id' | 'title'>): Chore => ({ assigneeId: 'a', dueDate: '2026-09-28', done: false, points: 1, ...over })
 const at = (s: string) => new Date(s)
@@ -101,11 +101,5 @@ describe('completionChanges', () => {
     expect(JSON.stringify(completionChanges(before, '2026-12-24', true, 'b', '2026-12-24'))).not.toContain('2026-12-23')
     expect(completionChanges(before, '2026-12-20', false, null, '2026-12-24')).toEqual({ set: {}, remove: ['2026-12-20', '2026-08-01'] })
     expect(completionChanges({}, '2026-12-24', true, null, '2026-12-24')).toEqual({ set: { '2026-12-24': '' }, remove: [] })
-  })
-})
-
-describe('pruneCompletions', () => {
-  it('keeps about the last 90 days', () => {
-    expect(pruneCompletions({ '2026-01-01': 'a', '2026-09-01': 'b' }, '2026-09-28')).toEqual({ '2026-09-01': 'b' })
   })
 })

@@ -148,15 +148,9 @@ export function rotationLabel(chore: Chore, names: Map<string, string>): string 
   return `Takes turns: ${chore.rotation.map((id) => (names.get(id) ?? 'someone').split(' ')[0]).join(', ')}`
 }
 
-/** Keeps the completions map small: only the last ~90 days. */
-export function pruneCompletions(completions: Record<string, string>, today: string): Record<string, string> {
-  const cutoff = addDays(today, -90)
-  return Object.fromEntries(Object.entries(completions).filter(([k]) => k >= cutoff))
-}
-
 /**
  * What checking off (or un-checking) one day of a repeating chore changes in its completions:
- * that day, plus days old enough to forget. Saved field by field, never as the whole map, so a
+ * that day, plus days old enough to forget (the map keeps about the last 90 days). Saved field by field, never as the whole map, so a
  * device with an older copy can't wipe out a day another device just checked off.
  */
 export function completionChanges(completions: Record<string, string>, date: string, done: boolean, who: string | null, today: string): { set: Record<string, string>; remove: string[] } {
