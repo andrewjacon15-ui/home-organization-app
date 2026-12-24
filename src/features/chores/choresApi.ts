@@ -1,8 +1,8 @@
-import { addDoc, collection, doc, onSnapshot, serverTimestamp, writeBatch } from 'firebase/firestore'
+import { addDoc, collection, deleteField, doc, FieldPath, onSnapshot, serverTimestamp, writeBatch } from 'firebase/firestore'
 import { removeDocs } from '../../lib/undo'
 import { db } from '../../firebase'
 import type { Chore, NewChore } from '../../types'
-import { pruneCompletions, type Occurrence } from './schedule'
+import { completionChanges, type Occurrence } from './schedule'
 
 const choresCol = (familyId: string) => collection(db, 'families', familyId, 'chores')
 
@@ -48,10 +48,13 @@ export async function setOccurrenceDone(familyId: string, o: Occurrence, done: b
   const ref = doc(choresCol(familyId), c.id)
   const who = c.assigneeId ?? doneBy
   if (c.repeat) {
-    const next = { ...(c.completions ?? {}) }
-    if (done) next[o.date] = doneBy ?? c.assigneeId ?? ''
-    else delete next[o.date]
-    batch.update(ref, { completions: pruneCompletions(next, today) })
+    // Only this day (and long-past days) change: another device's check-offs stay.
+    const { set, remove } = completionChanges(c.completions ?? {}, o.date, done, doneBy ?? c.assigneeId ?? '', today)
+    const fields: unknown[] = []
+    for (const [day, by] of Object.entries(set)) fields.push(new FieldPath('completions', day), by)
+    for (const day of remove) fields.push(new FieldPath('completions', day), deleteField())
+    const [first, value, ...rest] = fields
+    batch.update(ref, first as FieldPath, value, ...rest)
   } else {
     batch.update(ref, { done, doneBy: done ? doneBy : null })
   }

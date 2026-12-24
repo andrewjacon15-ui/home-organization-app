@@ -3,6 +3,15 @@ import type { CalendarEvent, NewManualEvent } from '../../types'
 
 const MAX_SPAN_DAYS = 62
 
+/**
+ * The events a view reads (those starting from a little before its first day), plus the long
+ * ones that began even earlier and are still going: a month-long visit, a school term. Each once.
+ */
+export function stillGoing(recent: CalendarEvent[], older: CalendarEvent[]): CalendarEvent[] {
+  const seen = new Set(recent.map((e) => e.id))
+  return [...recent, ...older.filter((e) => !seen.has(e.id))]
+}
+
 /** The local-date keys an event covers. All-day end dates are exclusive; timed events count the day they end on. */
 export function eventDateKeys(event: CalendarEvent): string[] {
   let first: string

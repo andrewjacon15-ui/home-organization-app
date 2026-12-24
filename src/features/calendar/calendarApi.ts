@@ -1,36 +1,62 @@
 import { removeDocs } from '../../lib/undo'
-import { addDoc, collection, doc, onSnapshot, query, serverTimestamp, Timestamp, updateDoc, where } from 'firebase/firestore'
+import { addDoc, collection, doc, onSnapshot, query, serverTimestamp, Timestamp, updateDoc, where, type QueryDocumentSnapshot } from 'firebase/firestore'
 import { httpsCallable } from 'firebase/functions'
 import { db, functions } from '../../firebase'
 import type { CalendarEvent, NewManualEvent, SyncedCalendar } from '../../types'
+import { stillGoing } from './events'
 
 const eventsCol = (familyId: string) => collection(db, 'families', familyId, 'events')
 
-/** Events starting in [from - lookbackDays, to). The lookback catches multi-day events that began earlier. */
+/**
+ * Events starting in [from - lookbackDays, to). The lookback catches multi-day events that began
+ * earlier; a second, small query catches the long ones that began before even that and are still
+ * going at `from` (a month-long visit). That one needs a composite index (start, end); until the
+ * index is built it fails quietly and the view shows what the first query found.
+ */
 export function watchEvents(familyId: string, from: Date, to: Date, onChange: (events: CalendarEvent[]) => void, lookbackDays = 14) {
   const since = new Date(from.getTime() - lookbackDays * 86_400_000)
   const q = query(eventsCol(familyId), where('start', '>=', Timestamp.fromDate(since)), where('start', '<', Timestamp.fromDate(to)))
-  return onSnapshot(q, (snap) => {
-    onChange(
-      snap.docs.map((d) => {
-        const data = d.data()
-        return {
-          id: d.id,
-          source: data.source,
-          sourceUserId: data.sourceUserId,
-          ...(Array.isArray(data.memberIds) ? { memberIds: data.memberIds } : {}),
-          ...(data.calendarKey ? { calendarKey: data.calendarKey } : {}),
-          title: data.title,
-          start: (data.start as Timestamp).toDate(),
-          end: (data.end as Timestamp).toDate(),
-          allDay: Boolean(data.allDay),
-          ...(data.startDate ? { startDate: data.startDate, endDate: data.endDate } : {}),
-          ...(data.location ? { location: data.location } : {}),
-          ...(typeof data.htmlLink === 'string' && data.htmlLink.startsWith('https://') ? { htmlLink: data.htmlLink } : {}),
-        }
-      }),
-    )
+  let recent: CalendarEvent[] | null = null
+  let older: CalendarEvent[] = []
+  const emit = () => {
+    if (recent) onChange(stillGoing(recent, older))
+  }
+  const stopRecent = onSnapshot(q, (snap) => {
+    recent = snap.docs.map(readEvent)
+    emit()
   })
+  if (lookbackDays <= 0) return stopRecent
+  const long = query(eventsCol(familyId), where('start', '<', Timestamp.fromDate(since)), where('end', '>', Timestamp.fromDate(from)))
+  const stopOlder = onSnapshot(
+    long,
+    (snap) => {
+      older = snap.docs.map(readEvent)
+      emit()
+    },
+    () => undefined,
+  )
+  return () => {
+    stopRecent()
+    stopOlder()
+  }
+}
+
+function readEvent(d: QueryDocumentSnapshot): CalendarEvent {
+  const data = d.data()
+  return {
+    id: d.id,
+    source: data.source,
+    sourceUserId: data.sourceUserId,
+    ...(Array.isArray(data.memberIds) ? { memberIds: data.memberIds } : {}),
+    ...(data.calendarKey ? { calendarKey: data.calendarKey } : {}),
+    title: data.title,
+    start: (data.start as Timestamp).toDate(),
+    end: (data.end as Timestamp).toDate(),
+    allDay: Boolean(data.allDay),
+    ...(data.startDate ? { startDate: data.startDate, endDate: data.endDate } : {}),
+    ...(data.location ? { location: data.location } : {}),
+    ...(typeof data.htmlLink === 'string' && data.htmlLink.startsWith('https://') ? { htmlLink: data.htmlLink } : {}),
+  }
 }
 
 export function addManualEvent(familyId: string, userId: string, event: NewManualEvent) {
