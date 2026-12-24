@@ -13,6 +13,7 @@ import { useSettings } from '../settings/SettingsContext'
 import { addCountdown, removeCountdown, watchCountdowns, watchGoogleSpecials, type Countdown, type GoogleSpecial } from '../countdowns/countdownsApi'
 import { requestSettingsSection } from '../settings/openSection'
 import { homeCalendarDays, homePanelsFor } from './homePanels'
+import { summaryHiddenFor } from './summaryParts'
 import type { HomeTarget } from './HomeView'
 import { DailySummary } from './DailySummary'
 import { homeStyleFor } from '../settings/settingsApi'
@@ -49,7 +50,10 @@ export function HomePage({ familyId, userId, members, onNavigate }: Props) {
   // Hidden panels don't load their data, so they cost no reads.
   const showCalendar = summary || panels.includes('calendar')
   const showTasks = summary || panels.includes('tasks')
-  const showLists = summary || panels.includes('lists')
+  // The summary's parts this device hides don't load (Settings → Home screen).
+  const hiddenParts = summaryHiddenFor(settings, device)
+  const showLists = summary ? !hiddenParts.has('grocery') : panels.includes('lists')
+  const showMeals = summary && !hiddenParts.has('dinner')
   const showCountdowns = summary || panels.includes('countdowns')
   const [countdowns, setCountdowns] = useState<Countdown[]>([])
   const [birthdays, setBirthdays] = useState<GoogleSpecial[]>([])
@@ -88,12 +92,12 @@ export function HomePage({ familyId, userId, members, onNavigate }: Props) {
       })
   }, [familyId, start, span, showCalendar])
   useEffect(() => {
-    if (summary)
+    if (showMeals)
       return watchMealPlans(familyId, today, addDays(today, 1), (m) => {
         setMeals(m)
         mark('meals')
       })
-  }, [familyId, today, summary])
+  }, [familyId, today, showMeals])
   useEffect(() => {
     if (showCalendar) return watchCalendars(familyId, setCalendars)
   }, [familyId, showCalendar])
@@ -138,7 +142,7 @@ export function HomePage({ familyId, userId, members, onNavigate }: Props) {
   const groceryId = (lists ?? []).find((l) => l.kind === 'grocery')?.id
   const groceryOpen = groceryId && items[groceryId] ? items[groceryId].filter((i) => !i.done) : lists === null || (groceryId && !items[groceryId]) ? null : []
 
-  const ready = waited || ((!showCalendar || loaded.events) && (!showTasks || loaded.chores) && (!summary || loaded.meals))
+  const ready = waited || ((!showCalendar || loaded.events) && (!showTasks || loaded.chores) && (!showMeals || loaded.meals))
   if (!ready) return <div ref={fitRef} style={fitStyle} className="home-fit" aria-busy="true" />
 
   if (summary) {
@@ -159,6 +163,7 @@ export function HomePage({ familyId, userId, members, onNavigate }: Props) {
           dinner={meals[today]?.dinner ?? ''}
           tomorrowDinner={meals[addDays(today, 1)]?.dinner ?? ''}
           grocery={groceryOpen}
+          hidden={hiddenParts}
           countdowns={shownCountdowns(countdowns, today, { holidays: settings.countdownHolidays, google })}
           calendarNotice={calendarNotice}
           onNavigate={(t) => {

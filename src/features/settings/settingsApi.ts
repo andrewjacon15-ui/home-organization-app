@@ -33,6 +33,8 @@ export interface DisplaySettings {
   remindBeforeMinutes: number
   remindChoresDue: boolean
   reminderSound: boolean
+  /** Parts of Home's daily summary each kind of device hides (summaryParts.ts). */
+  summaryHidden?: Partial<Record<Device, string[]>>
   /** How loud the reminder chime is, 10–100. */
   reminderVolume: number
   /** Sound for videos in the slideshow and photo library, 0 (muted) to 100. */

@@ -10,6 +10,8 @@ import type { ListItem } from '../lists/listsApi'
 import { WeatherGlyph } from '../weather/WeatherBadges'
 import { useWeatherInfo } from '../weather/WeatherContext'
 import { allDayOn, daySentence, greeting, nextUp, relative, timeline, weatherLine } from './summary'
+import type { SummaryPart } from './summaryParts'
+import './summaryParts.css'
 
 export type SummaryTarget = 'calendar' | 'chores' | 'groceries' | 'lists' | 'weather' | 'meals' | 'countdowns'
 
@@ -31,7 +33,11 @@ interface Props {
   calendarNotice?: string | null
   onNavigate: (target: SummaryTarget) => void
   onToggleChore: (o: Occurrence, done: boolean, doneBy: string | null) => void
+  /** Parts this device leaves out (Settings → Home screen). */
+  hidden?: ReadonlySet<SummaryPart>
 }
+
+const NONE: ReadonlySet<SummaryPart> = new Set()
 
 const clock = (d: Date) => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
 const first = (m: Member | undefined) => m?.displayName.split(' ')[0] ?? ''
@@ -47,14 +53,19 @@ export function DailySummary(p: Props) {
   const memberById = useMemo(() => new Map(p.members.map((m) => [m.id, m])), [p.members])
   const calendarByKey = useMemo(() => new Map(p.calendars.map((c) => [c.key, c])), [p.calendars])
   const [open, setOpen] = useState<OwnedEvent | null>(null)
+  const hidden = p.hidden ?? NONE
+  const show = (part: SummaryPart) => !hidden.has(part)
+  const mainShown = show('next') || show('today')
+  const sideShown = show('chores') || show('dinner') || show('grocery') || show('ahead')
 
   const rows = timeline(p.events, p.chores, p.today, p.now)
   const allDay = allDayOn(p.events, p.today)
   const next = nextUp(p.events, p.now, p.today)
   const left = {
     events: rows.filter((r) => r.kind === 'event' && !r.past).length + allDay.length,
-    chores: p.chores.filter((o) => !o.done).length,
-    dinner: p.dinner,
+    // The sentence only mentions what the summary shows.
+    chores: show('chores') ? p.chores.filter((o) => !o.done).length : 0,
+    dinner: show('dinner') ? p.dinner : '',
   }
   const weather = weatherLine(forecast, p.today, p.now)
   const tomorrow = addDays(p.today, 1)
@@ -138,156 +149,174 @@ export function DailySummary(p: Props) {
         </button>
       </section>
 
-      <div className="summary__grid">
-        <div className="summary__main">
-          <section className={`summary-card summary-next${next?.ongoing ? ' summary-next--now' : ''}`} aria-label="Up next">
-            <p className="summary-card__label">{next ? (next.ongoing ? 'Happening now' : next.tomorrow ? 'First thing tomorrow' : 'Up next') : 'Up next'}</p>
-            {next ? (
-              <button type="button" className="summary-next__body" onClick={() => setOpen(next.event)}>
-                <span className="summary-next__title">{next.event.title}</span>
-                <span className="summary-next__when">
-                  {next.ongoing ? `Until ${clock(next.event.end)}` : next.tomorrow ? `Tomorrow at ${clock(next.event.start)}` : `${relative(p.now, next.event.start)} · ${clock(next.event.start)}`}
-                </span>
-                {next.event.location && (
-                  <span className="summary-next__where">
-                    <MapPinIcon size={16} aria-hidden /> {next.event.location}
-                  </span>
+      <div className={`summary__grid${mainShown && sideShown ? '' : ' summary__grid--single'}`}>
+        {mainShown && (
+          <div className="summary__main">
+            {show('next') && (
+              <section className={`summary-card summary-next${next?.ongoing ? ' summary-next--now' : ''}`} aria-label="Up next">
+                <p className="summary-card__label">{next ? (next.ongoing ? 'Happening now' : next.tomorrow ? 'First thing tomorrow' : 'Up next') : 'Up next'}</p>
+                {next ? (
+                  <button type="button" className="summary-next__body" onClick={() => setOpen(next.event)}>
+                    <span className="summary-next__title">{next.event.title}</span>
+                    <span className="summary-next__when">
+                      {next.ongoing ? `Until ${clock(next.event.end)}` : next.tomorrow ? `Tomorrow at ${clock(next.event.start)}` : `${relative(p.now, next.event.start)} · ${clock(next.event.start)}`}
+                    </span>
+                    {next.event.location && (
+                      <span className="summary-next__where">
+                        <MapPinIcon size={16} aria-hidden /> {next.event.location}
+                      </span>
+                    )}
+                    {next.event.ownerIds.length > 0 && (
+                      <span className="summary-next__who">
+                        {avatars(next.event.ownerIds)} {who(next.event.ownerIds)}
+                      </span>
+                    )}
+                    {next.ongoing && (
+                      <span className="summary-next__bar" aria-hidden>
+                        <span style={{ width: `${Math.min(100, Math.max(0, ((p.now.getTime() - next.event.start.getTime()) / (next.event.end.getTime() - next.event.start.getTime())) * 100))}%` }} />
+                      </span>
+                    )}
+                  </button>
+                ) : (
+                  <p className="summary-next__empty">Nothing else on the calendar today or tomorrow.</p>
                 )}
-                {next.event.ownerIds.length > 0 && (
-                  <span className="summary-next__who">
-                    {avatars(next.event.ownerIds)} {who(next.event.ownerIds)}
-                  </span>
-                )}
-                {next.ongoing && (
-                  <span className="summary-next__bar" aria-hidden>
-                    <span style={{ width: `${Math.min(100, Math.max(0, ((p.now.getTime() - next.event.start.getTime()) / (next.event.end.getTime() - next.event.start.getTime())) * 100))}%` }} />
-                  </span>
-                )}
-              </button>
-            ) : (
-              <p className="summary-next__empty">Nothing else on the calendar today or tomorrow.</p>
+              </section>
             )}
-          </section>
 
-          <section className="summary-card summary-day" aria-label="Today">
-            <div className="summary-card__head">
-              <h2 className="summary-card__label">Today</h2>
-              <button type="button" className="link" onClick={() => p.onNavigate('calendar')}>
-                Calendar <NextIcon size={16} aria-hidden />
-              </button>
-            </div>
-            {allDay.length > 0 && (
-              <ul className="summary-allday" aria-label="All day">
-                {allDay.map((e) => (
-                  <li key={e.id}>
-                    <button type="button" className="summary-allday__item" style={{ '--pill': memberById.get(e.ownerIds[0] ?? '')?.color ?? 'var(--accent)' } as CSSProperties} onClick={() => setOpen(e)}>
-                      {e.title}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {rows.length === 0 && allDay.length === 0 ? (
-              <p className="muted summary-day__empty">No events or timed chores today.</p>
-            ) : (
-              <ol className="summary-timeline">
-                {rows.map((r, i) => {
-                  const nowLine = !r.past && (i === 0 || rows[i - 1].past) && rows.some((x) => x.past)
-                  if (r.kind === 'event') {
-                    const color = memberById.get(r.event.ownerIds[0] ?? '')?.color ?? 'var(--accent)'
-                    return (
-                      <li key={r.key} className={`summary-row${r.past ? ' summary-row--past' : ''}${nowLine ? ' summary-row--after-now' : ''}`} style={{ '--pill': color } as CSSProperties}>
-                        <span className="summary-row__time">{clock(r.at)}</span>
-                        <button type="button" className="summary-row__body" onClick={() => setOpen(r.event)}>
-                          <span className="summary-row__title">{r.event.title}</span>
-                          {r.event.ownerIds.length > 0 && <span className="summary-row__meta">{who(r.event.ownerIds)}</span>}
+            {show('today') && (
+              <section className="summary-card summary-day" aria-label="Today">
+                <div className="summary-card__head">
+                  <h2 className="summary-card__label">Today</h2>
+                  <button type="button" className="link" onClick={() => p.onNavigate('calendar')}>
+                    Calendar <NextIcon size={16} aria-hidden />
+                  </button>
+                </div>
+                {allDay.length > 0 && (
+                  <ul className="summary-allday" aria-label="All day">
+                    {allDay.map((e) => (
+                      <li key={e.id}>
+                        <button type="button" className="summary-allday__item" style={{ '--pill': memberById.get(e.ownerIds[0] ?? '')?.color ?? 'var(--accent)' } as CSSProperties} onClick={() => setOpen(e)}>
+                          {e.title}
                         </button>
                       </li>
-                    )
-                  }
-                  const o = r.occurrence
-                  const m = memberById.get(o.chore.assigneeId ?? '')
-                  return (
-                    <li key={r.key} className={`summary-row summary-row--chore${r.past ? ' summary-row--past' : ''}${nowLine ? ' summary-row--after-now' : ''}`} style={{ '--pill': m?.color ?? 'var(--ink-3)' } as CSSProperties}>
-                      <span className="summary-row__time">{clock(r.at)}</span>
-                      <span className="summary-row__body">
-                        <span className="summary-row__title">{o.chore.title}</span>
-                        <span className="summary-row__meta">Chore{m ? ` · ${first(m)}` : ' · up for grabs'}</span>
-                      </span>
-                      {m && (
-                        <button type="button" className={`check-circle${o.done ? ' check-circle--on' : ''}`} aria-pressed={o.done} aria-label={`${o.done ? 'Undo' : 'Mark done'}: ${o.chore.title}`} onClick={() => p.onToggleChore(o, !o.done, null)} />
-                      )}
-                    </li>
-                  )
-                })}
-              </ol>
+                    ))}
+                  </ul>
+                )}
+                {rows.length === 0 && allDay.length === 0 ? (
+                  <p className="muted summary-day__empty">No events or timed chores today.</p>
+                ) : (
+                  <ol className="summary-timeline">
+                    {rows.map((r, i) => {
+                      const nowLine = !r.past && (i === 0 || rows[i - 1].past) && rows.some((x) => x.past)
+                      if (r.kind === 'event') {
+                        const color = memberById.get(r.event.ownerIds[0] ?? '')?.color ?? 'var(--accent)'
+                        return (
+                          <li key={r.key} className={`summary-row${r.past ? ' summary-row--past' : ''}${nowLine ? ' summary-row--after-now' : ''}`} style={{ '--pill': color } as CSSProperties}>
+                            <span className="summary-row__time">{clock(r.at)}</span>
+                            <button type="button" className="summary-row__body" onClick={() => setOpen(r.event)}>
+                              <span className="summary-row__title">{r.event.title}</span>
+                              {r.event.ownerIds.length > 0 && <span className="summary-row__meta">{who(r.event.ownerIds)}</span>}
+                            </button>
+                          </li>
+                        )
+                      }
+                      const o = r.occurrence
+                      const m = memberById.get(o.chore.assigneeId ?? '')
+                      return (
+                        <li key={r.key} className={`summary-row summary-row--chore${r.past ? ' summary-row--past' : ''}${nowLine ? ' summary-row--after-now' : ''}`} style={{ '--pill': m?.color ?? 'var(--ink-3)' } as CSSProperties}>
+                          <span className="summary-row__time">{clock(r.at)}</span>
+                          <span className="summary-row__body">
+                            <span className="summary-row__title">{o.chore.title}</span>
+                            <span className="summary-row__meta">Chore{m ? ` · ${first(m)}` : ' · up for grabs'}</span>
+                          </span>
+                          {m && (
+                            <button type="button" className={`check-circle${o.done ? ' check-circle--on' : ''}`} aria-pressed={o.done} aria-label={`${o.done ? 'Undo' : 'Mark done'}: ${o.chore.title}`} onClick={() => p.onToggleChore(o, !o.done, null)} />
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ol>
+                )}
+              </section>
             )}
-          </section>
-        </div>
+          </div>
+        )}
 
-        <div className="summary__side">
-          <section className="summary-card" aria-label="Chores">
-            <div className="summary-card__head">
-              <h2 className="summary-card__label">Chores</h2>
-              <button type="button" className="link" onClick={() => p.onNavigate('chores')}>
-                All chores <NextIcon size={16} aria-hidden />
-              </button>
-            </div>
-            <ul className="summary-people">
-              {people.map(({ id, member, total, done, next: todo }) => {
-                const share = total ? done / total : 1
-                const name = member ? first(member) : 'Up for grabs'
-                return (
-                  <li key={id ?? 'grabs'} className="summary-person" style={{ '--pill': member?.color ?? 'var(--ink-2)' } as CSSProperties}>
-                    <span className="summary-ring" aria-hidden>
-                      <svg viewBox="0 0 36 36">
-                        <circle className="summary-ring__track" cx="18" cy="18" r="15.5" />
-                        {share > 0 && <circle className="summary-ring__fill" cx="18" cy="18" r="15.5" strokeDasharray={`${share * 97.4} 97.4`} />}
-                      </svg>
-                      <span className="summary-ring__mark">{total > 0 && done === total ? <DoneIcon size={16} /> : member ? member.displayName.charAt(0) : <GrabsIcon size={16} />}</span>
+        {sideShown && (
+          <div className="summary__side">
+            {show('chores') && (
+              <section className="summary-card" aria-label="Chores">
+                <div className="summary-card__head">
+                  <h2 className="summary-card__label">Chores</h2>
+                  <button type="button" className="link" onClick={() => p.onNavigate('chores')}>
+                    All chores <NextIcon size={16} aria-hidden />
+                  </button>
+                </div>
+                <ul className="summary-people">
+                  {people.map(({ id, member, total, done, next: todo }) => {
+                    const share = total ? done / total : 1
+                    const name = member ? first(member) : 'Up for grabs'
+                    return (
+                      <li key={id ?? 'grabs'} className="summary-person" style={{ '--pill': member?.color ?? 'var(--ink-2)' } as CSSProperties}>
+                        <span className="summary-ring" aria-hidden>
+                          <svg viewBox="0 0 36 36">
+                            <circle className="summary-ring__track" cx="18" cy="18" r="15.5" />
+                            {share > 0 && <circle className="summary-ring__fill" cx="18" cy="18" r="15.5" strokeDasharray={`${share * 97.4} 97.4`} />}
+                          </svg>
+                          <span className="summary-ring__mark">{total > 0 && done === total ? <DoneIcon size={16} /> : member ? member.displayName.charAt(0) : <GrabsIcon size={16} />}</span>
+                        </span>
+                        <span className="summary-person__text">
+                          <span className="summary-person__name">{name}</span>
+                          <span className="summary-person__meta">{total === 0 ? 'Nothing today' : done === total ? 'All done' : `${done} of ${total} done · next: ${todo?.chore.title}`}</span>
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            )}
+
+            {(show('dinner') || show('grocery')) && (
+              <div className={`summary__pair${show('dinner') && show('grocery') ? '' : ' summary__pair--single'}`}>
+                {show('dinner') && (
+                  <button type="button" className="summary-card summary-tile" onClick={() => p.onNavigate('meals')}>
+                    <span className="summary-card__label">
+                      <MealsIcon size={16} aria-hidden /> Dinner
                     </span>
-                    <span className="summary-person__text">
-                      <span className="summary-person__name">{name}</span>
-                      <span className="summary-person__meta">{total === 0 ? 'Nothing today' : done === total ? 'All done' : `${done} of ${total} done · next: ${todo?.chore.title}`}</span>
+                    <span className="summary-tile__value">{p.dinner.trim() || 'Not planned yet'}</span>
+                    {p.tomorrowDinner.trim() && <span className="summary-tile__meta">Tomorrow: {p.tomorrowDinner.trim()}</span>}
+                  </button>
+                )}
+                {show('grocery') && (
+                  <button type="button" className="summary-card summary-tile" onClick={() => p.onNavigate('groceries')}>
+                    <span className="summary-card__label">
+                      <CartIcon size={16} aria-hidden /> Grocery list
+                    </span>
+                    <span className="summary-tile__value">{p.grocery === null ? '…' : p.grocery.length === 0 ? 'All set' : `${p.grocery.length} to get`}</span>
+                    {p.grocery && p.grocery.length > 0 && <span className="summary-tile__meta">{p.grocery.slice(0, 4).map((i) => i.text).join(', ')}</span>}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {show('ahead') && (
+              <section className="summary-card" aria-label="Coming up">
+                <h2 className="summary-card__label">Coming up</h2>
+                <ul className="summary-ahead">
+                  <li>
+                    <span className="summary-ahead__when">Tomorrow</span>
+                    <span>
+                      {tomorrowEvents.length === 0
+                        ? 'Nothing on the calendar'
+                        : `${tomorrowEvents.length} event${tomorrowEvents.length === 1 ? '' : 's'}${firstTomorrow ? `, first at ${clock(firstTomorrow.start)}` : ''}`}
+                      {tomorrowHigh !== undefined && ` · high ${tomorrowHigh}°`}
                     </span>
                   </li>
-                )
-              })}
-            </ul>
-          </section>
-
-          <div className="summary__pair">
-            <button type="button" className="summary-card summary-tile" onClick={() => p.onNavigate('meals')}>
-              <span className="summary-card__label">
-                <MealsIcon size={16} aria-hidden /> Dinner
-              </span>
-              <span className="summary-tile__value">{p.dinner.trim() || 'Not planned yet'}</span>
-              {p.tomorrowDinner.trim() && <span className="summary-tile__meta">Tomorrow: {p.tomorrowDinner.trim()}</span>}
-            </button>
-            <button type="button" className="summary-card summary-tile" onClick={() => p.onNavigate('groceries')}>
-              <span className="summary-card__label">
-                <CartIcon size={16} aria-hidden /> Grocery list
-              </span>
-              <span className="summary-tile__value">{p.grocery === null ? '…' : p.grocery.length === 0 ? 'All set' : `${p.grocery.length} to get`}</span>
-              {p.grocery && p.grocery.length > 0 && <span className="summary-tile__meta">{p.grocery.slice(0, 4).map((i) => i.text).join(', ')}</span>}
-            </button>
+                </ul>
+              </section>
+            )}
           </div>
-
-          <section className="summary-card" aria-label="Coming up">
-            <h2 className="summary-card__label">Coming up</h2>
-            <ul className="summary-ahead">
-              <li>
-                <span className="summary-ahead__when">Tomorrow</span>
-                <span>
-                  {tomorrowEvents.length === 0
-                    ? 'Nothing on the calendar'
-                    : `${tomorrowEvents.length} event${tomorrowEvents.length === 1 ? '' : 's'}${firstTomorrow ? `, first at ${clock(firstTomorrow.start)}` : ''}`}
-                  {tomorrowHigh !== undefined && ` · high ${tomorrowHigh}°`}
-                </span>
-              </li>
-            </ul>
-          </section>
-        </div>
+        )}
       </div>
       {open && <EventDetails event={open} members={memberById} calendars={calendarByKey} onClose={() => setOpen(null)} />}
     </div>

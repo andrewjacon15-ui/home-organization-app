@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { homePanelsFor } from '../home/homePanels'
-import { HomePanelEditor } from './HomeScreenSettings'
+import { HomePanelEditor, SummaryPartsEditor } from './HomeScreenSettings'
 import type { DisplaySettings } from './settingsApi'
 
 function Harness({ onSave, initial = {} }: { onSave: (v: DisplaySettings['homePanels']) => void; initial?: DisplaySettings['homePanels'] }) {
@@ -48,5 +48,18 @@ describe('Home screen panels', () => {
     expect(order()).toEqual(['Countdowns', 'Calendar', "Today's tasks", 'Lists', 'Weather'])
     fireEvent.click(screen.getByRole('checkbox', { name: 'Lists' }))
     expect(onSave).toHaveBeenLastCalledWith({ tablet: ['countdowns', 'calendar', 'tasks', 'lists'] })
+  })
+})
+
+describe('Daily summary parts', () => {
+  it('saves what this kind of device hides, and quick taps in a row all stick', () => {
+    const onChange = vi.fn()
+    render(<SummaryPartsEditor value={{ phone: ['ahead'] }} device="tablet" onChange={onChange} />)
+    expect(screen.getByRole('checkbox', { name: 'Coming up' })).toBeChecked()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Chores' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Grocery list' }))
+    expect(onChange).toHaveBeenLastCalledWith({ phone: ['ahead'], tablet: ['chores', 'grocery'] })
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Chores' }))
+    expect(onChange).toHaveBeenLastCalledWith({ phone: ['ahead'], tablet: ['grocery'] })
   })
 })

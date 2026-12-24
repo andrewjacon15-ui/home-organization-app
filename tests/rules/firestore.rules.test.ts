@@ -896,6 +896,15 @@ describe('sound settings', () => {
   })
 })
 
+describe('daily summary settings', () => {
+  it('accepts, per kind of device, the summary parts to hide', async () => {
+    const display = doc(dbFor(BOB), `families/${FAM_A}/settings/display`)
+    await assertSucceeds(setDoc(display, { summaryHidden: { tablet: ['grocery', 'chores'], phone: [] } }))
+    await assertFails(setDoc(display, { summaryHidden: { fridge: ['grocery'] } }))
+    await assertFails(setDoc(display, { summaryHidden: { phone: 'grocery' } }))
+  })
+})
+
 describe('lists', () => {
   const list = { title: 'Grocery List', kind: 'grocery', sections: false, order: 0, createdBy: BOB.uid }
   const item = { text: 'Milk', done: false, memberId: null, order: 1, createdBy: BOB.uid }
