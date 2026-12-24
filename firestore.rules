@@ -502,7 +502,8 @@ service cloud.firestore {
               'sleepEnabled', 'sleepFrom', 'sleepTo',
               'screensaverEnabled', 'screensaverAfterMinutes', 'screensaverSeconds', 'screensaverShuffle',
               'hiddenTabs', 'homePanels', 'homePanelsVersion', 'homeCalendarDays', 'countdownHolidays', 'countdownGoogle', 'listDoneDays',
-              'textSizeBy', 'startTab', 'homeStyle', 'quietEnabled', 'quietFrom', 'quietTo'])
+              'textSizeBy', 'startTab', 'homeStyle', 'quietEnabled', 'quietFrom', 'quietTo',
+              'reminderVolume', 'videoVolume'])
             && (!('calendarName' in d) || (d.calendarName is string && d.calendarName.size() <= 80))
             && optIntIn(d, 'weekStartsOn', 0, 6)
             && optOneOf(d, 'showCountdowns', ['always', 'never'])
@@ -534,7 +535,8 @@ service cloud.firestore {
             && (!('textSizeBy' in d) || perDevice(d.textSizeBy, ['small', 'medium', 'large']))
             && (!('homeStyle' in d) || perDevice(d.homeStyle, ['summary', 'panels']))
             && (!('startTab' in d) || validStartTab(d.startTab))
-            && optBool(d, 'quietEnabled') && optTime(d, 'quietFrom') && optTime(d, 'quietTo');
+            && optBool(d, 'quietEnabled') && optTime(d, 'quietFrom') && optTime(d, 'quietTo')
+            && optIntIn(d, 'reminderVolume', 0, 100) && optIntIn(d, 'videoVolume', 0, 100);
         }
         // { phone?, tablet?, desktop? }, each one of the allowed values.
         function perDevice(m, values) {

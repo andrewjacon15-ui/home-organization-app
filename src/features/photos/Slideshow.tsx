@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useNow } from '../../lib/hooks'
 import { shuffled, type Photo } from './photosApi'
+import { playWithSound } from './videoSound'
 
 interface Props {
   photos: Photo[]
   seconds: number
   shuffle: boolean
+  /** Video sound, 0 (muted) to 100. */
+  volume?: number
   onExit: () => void
 }
 
@@ -16,11 +19,11 @@ const FADE_MS = 1600
 const DRIFTS = ['in-left', 'in-right', 'out-up', 'in-down'] as const
 
 /**
- * Full-screen slideshow: a slow cross-fade and a gentle drift for photos; muted videos
- * play through (up to a minute). The clock and date stay in one place, bottom left, for
+ * Full-screen slideshow: a slow cross-fade and a gentle drift for photos; videos play
+ * through at the family's video volume (up to a minute). The clock and date stay in one place, bottom left, for
  * every photo. Any tap exits. The next photo is preloaded.
  */
-export function Slideshow({ photos, seconds, shuffle, onExit }: Props) {
+export function Slideshow({ photos, seconds, shuffle, volume = 0, onExit }: Props) {
   const order = useMemo(() => (shuffle ? shuffled(photos) : photos), [photos, shuffle])
   const [index, setIndex] = useState(0)
   const [layer, setLayer] = useState(0) // which of two stacked layers is visible
@@ -66,7 +69,7 @@ export function Slideshow({ photos, seconds, shuffle, onExit }: Props) {
       {slots.map(({ photo: p, n }, i) => (
         <div key={`${n}-${p.id}`} className={`slideshow__layer${i === layer ? ' slideshow__layer--on' : ''}`}>
           {p.kind === 'video' ? (
-            <video className="slideshow__media" src={p.url} autoPlay={i === layer} muted playsInline onEnded={() => i === layer && advance()} />
+            <SlideVideo src={p.url} active={i === layer} volume={volume} onEnded={() => i === layer && advance()} />
           ) : (
             <img className={`slideshow__media slideshow__media--drift slideshow__media--${DRIFTS[n % DRIFTS.length]}`} src={p.url} alt={p.caption || 'Family photo'} />
           )}
@@ -81,4 +84,16 @@ export function Slideshow({ photos, seconds, shuffle, onExit }: Props) {
       </div>
     </div>
   )
+}
+
+/** A slideshow video: plays (at the family's video volume) while its layer shows, pauses otherwise. */
+function SlideVideo({ src, active, volume, onEnded }: { src: string; active: boolean; volume: number; onEnded: () => void }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (active) void playWithSound(el, volume)
+    else el.pause()
+  }, [active, volume])
+  return <video ref={ref} className="slideshow__media" src={src} muted playsInline onEnded={onEnded} />
 }

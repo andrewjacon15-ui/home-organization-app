@@ -1,6 +1,6 @@
 import { playChime } from '../reminders/chime'
 import { formatHHMM } from '../sleep/sleep'
-import { SelectRow, SettingsSection, ToggleRow } from './SettingRows'
+import { RangeRow, SelectRow, SettingsSection, ToggleRow } from './SettingRows'
 import { useSettings } from './SettingsContext'
 
 const LEAD_TIMES = [5, 10, 15, 30, 45, 60, 120, 1440].map((n) => ({
@@ -8,7 +8,7 @@ const LEAD_TIMES = [5, 10, 15, 30, 45, 60, 120, 1440].map((n) => ({
   label: n === 1440 ? '1 day' : n >= 60 ? `${n / 60} hour${n === 60 ? '' : 's'}` : `${n} minutes`,
 }))
 
-export function ReminderSettings({ chime = playChime }: { chime?: () => void }) {
+export function ReminderSettings({ chime = playChime }: { chime?: (volume: number) => void }) {
   const { settings, update } = useSettings()
   const save = (changes: Parameters<typeof update>[0]) => void update(changes)
   return (
@@ -21,6 +21,18 @@ export function ReminderSettings({ chime = playChime }: { chime?: () => void }) 
         )}
         <ToggleRow label="Chores when due" hint="Only applies to chores with due times." checked={settings.remindChoresDue} onChange={(v) => save({ remindChoresDue: v })} />
         <ToggleRow label="Reminder sound" checked={settings.reminderSound} onChange={(v) => save({ reminderSound: v })} />
+        {settings.reminderSound && (
+          <RangeRow
+            label="Volume"
+            hint="Plays a sample when you let go."
+            value={settings.reminderVolume}
+            min={10}
+            onCommit={(v) => {
+              save({ reminderVolume: v })
+              chime(v / 100)
+            }}
+          />
+        )}
         <ToggleRow
           label="Quiet hours"
           hint={`No reminder sounds, pop-ups or reminder emails from ${formatHHMM(settings.quietFrom)} to ${formatHHMM(settings.quietTo)}. Kitchen timers still ring.`}
@@ -47,7 +59,7 @@ export function ReminderSettings({ chime = playChime }: { chime?: () => void }) 
             Test
             <span className="setting-row__hint">Reminders pop up on every screen showing the app.</span>
           </span>
-          <button type="button" className="button" onClick={chime}>
+          <button type="button" className="button" onClick={() => chime(settings.reminderVolume / 100)}>
             Play test sound
           </button>
         </div>

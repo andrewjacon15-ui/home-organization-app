@@ -885,6 +885,17 @@ describe('sleep mode settings', () => {
   })
 })
 
+describe('sound settings', () => {
+  it('accepts volumes from 0 to 100', async () => {
+    const display = doc(dbFor(BOB), `families/${FAM_A}/settings/display`)
+    await assertSucceeds(setDoc(display, { reminderVolume: 60, videoVolume: 0 }))
+    await assertSucceeds(setDoc(display, { reminderVolume: 100, videoVolume: 35 }))
+    await assertFails(setDoc(display, { reminderVolume: 101 }))
+    await assertFails(setDoc(display, { videoVolume: -1 }))
+    await assertFails(setDoc(display, { videoVolume: 0.5 }))
+  })
+})
+
 describe('lists', () => {
   const list = { title: 'Grocery List', kind: 'grocery', sections: false, order: 0, createdBy: BOB.uid }
   const item = { text: 'Milk', done: false, memberId: null, order: 1, createdBy: BOB.uid }

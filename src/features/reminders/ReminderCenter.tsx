@@ -63,7 +63,7 @@ export function ReminderCenter({ familyId, members }: { familyId: string; member
       // Quiet hours: nothing pops up or plays (the reminders are let go, not saved for later).
       if (settings.quietEnabled && inSleepWindow(now, settings.quietFrom, settings.quietTo)) return
       setAlerts((current) => [...current, ...due].slice(-MAX_VISIBLE))
-      if (settings.reminderSound) playChime()
+      if (settings.reminderSound) playChime(settings.reminderVolume / 100)
     }
     tick()
     const id = setInterval(tick, TICK_MS)

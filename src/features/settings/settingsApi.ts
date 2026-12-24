@@ -33,6 +33,10 @@ export interface DisplaySettings {
   remindBeforeMinutes: number
   remindChoresDue: boolean
   reminderSound: boolean
+  /** How loud the reminder chime is, 10–100. */
+  reminderVolume: number
+  /** Sound for videos in the slideshow and photo library, 0 (muted) to 100. */
+  videoVolume: number
   theme: 'system' | 'light' | 'dark'
   accentColor: string
   /** Color synced events by their Google calendar's color, or by the person's color. */
@@ -97,6 +101,8 @@ export const DEFAULT_SETTINGS: DisplaySettings = {
   remindBeforeMinutes: 30,
   remindChoresDue: false,
   reminderSound: true,
+  reminderVolume: 60,
+  videoVolume: 0,
   theme: 'light',
   accentColor: DEFAULT_ACCENT,
   colorEventsBy: 'calendar',

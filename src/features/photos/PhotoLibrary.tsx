@@ -2,9 +2,12 @@ import { useRef, useState } from 'react'
 import { DoneIcon, ICON_STROKE } from '../../components/Icons'
 import { detectPlatform, type Platform } from '../welcome/welcome'
 import { formatBytes, libraryUsage, type Photo } from './photosApi'
+import { setSound } from './videoSound'
 
 interface Props {
   photos: Photo[]
+  /** Sound for the video you open, 0 (muted) to 100. */
+  videoVolume?: number
   /** 0..1 while an upload batch is running, null otherwise. */
   progress: { done: number; total: number; fraction: number } | null
   onUpload: (files: File[]) => void
@@ -16,7 +19,7 @@ interface Props {
   platform?: Platform
 }
 
-export function PhotoLibrary({ photos, progress, onUpload, onCaption, onDelete, onStart, platform = detectPlatform() }: Props) {
+export function PhotoLibrary({ photos, videoVolume = 0, progress, onUpload, onCaption, onDelete, onStart, platform = detectPlatform() }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState<Photo | null>(null)
   const selected = open && photos.find((p) => p.id === open.id)
@@ -126,7 +129,7 @@ export function PhotoLibrary({ photos, progress, onUpload, onCaption, onDelete, 
       {selected && (
         <div className="photos__backdrop" onClick={() => setOpen(null)}>
           <div className="photos__detail" role="dialog" aria-label="Photo details" onClick={(e) => e.stopPropagation()}>
-            {selected.kind === 'video' ? <video src={selected.url} controls muted playsInline /> : <img src={selected.url} alt={selected.caption} />}
+            {selected.kind === 'video' ? <video src={selected.url} controls playsInline ref={(el) => void (el && setSound(el, videoVolume))} /> : <img src={selected.url} alt={selected.caption} />}
             <CaptionField key={selected.id} value={selected.caption} onSave={(c) => onCaption(selected, c)} />
             <div className="row photos__actions">
               <button
