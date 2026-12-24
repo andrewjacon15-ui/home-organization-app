@@ -12,22 +12,22 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@googleapis/calendar": "^20.1.0",
-    "@napi-rs/canvas": "^1.1.0",
+    "@googleapis/calendar": "^20.2.0",
+    "@napi-rs/canvas": "^1.2.1",
     "cheerio": "^1.2.0",
-    "firebase-admin": "^14.5.0",
+    "firebase-admin": "^14.5.1",
     "firebase-functions": "^7.4.0",
-    "google-auth-library": "^11.3.3",
+    "google-auth-library": "^11.3.4",
     "ical.js": "^2.2.1",
     "jszip": "^3.10.2",
-    "nodemailer": "^10.3.1",
+    "nodemailer": "^10.6.1",
     "pdfjs-dist": "^6.5.438",
     "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }
