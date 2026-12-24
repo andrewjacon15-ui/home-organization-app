@@ -1,0 +1,191 @@
+/* --------------------------------------------------------------------------
+   Settings
+   -------------------------------------------------------------------------- */
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 760px);
+  gap: 40px;
+  align-items: start;
+}
+
+/* Pinned beside the sections, and its own scroller when it's taller than the screen (the
+   wall tablet's larger type makes the list longer than 720 px). */
+.settings-index {
+  position: sticky;
+  top: 0;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 16px;
+}
+
+.settings-index ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.settings-index a {
+  display: block;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .settings-index a:hover {
+    color: var(--accent-text);
+  }
+}
+
+@media (max-width: 900px) {
+  .settings-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .settings-index {
+    position: static;
+  }
+  .settings-index ol {
+    mask-image: linear-gradient(to right, #000 88%, transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    border-top: none;
+  }
+  .settings-index a {
+    border-bottom: none;
+    padding: 6px 0;
+  }
+}
+
+.settings-page {
+  display: grid;
+  gap: 40px;
+}
+
+.settings-section {
+  scroll-margin-top: 16px;
+  padding: 18px 20px 6px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.settings-section > h2 {
+  font-size: var(--fs-lead);
+  padding-bottom: 6px;
+  margin-bottom: 0;
+}
+
+.settings-rows {
+  display: grid;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.setting-row__label {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  font-weight: 600;
+}
+
+.settings-note {
+  margin: 0 0 4px;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+
+.setting-row__hint {
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.setting-row .select,
+.setting-row input:not(.switch):not([type='color']):not([type='checkbox']):not([type='radio']) {
+  max-width: 55%;
+}
+
+.setting-row .select {
+  min-width: 180px;
+}
+
+.setting-row--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.setting-row--stack .row input {
+  max-width: none;
+}
+
+.place-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.version {
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-small);
+  padding: 2px 6px;
+  background: var(--paper-2);
+}
+
+/* Family (inside Settings) */
+.family-page {
+  display: grid;
+  gap: 0;
+}
+
+.family-page > .card {
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 16px 0;
+}
+
+.family-page > .card h2 {
+  font-size: var(--fs-lead);
+}
+
+.family-page > .button {
+  justify-self: start;
+  margin-top: 16px;
+}
+
+.member-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.member-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.member-list li > span:nth-child(2) {
+  flex: 1;
+}

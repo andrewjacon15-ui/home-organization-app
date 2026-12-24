@@ -1,0 +1,300 @@
+.meal__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Clearing meals: a day's "Clear" in its header, "Clear this week" beside the week. */
+.meals__nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.meals__nav .week-nav {
+  margin-bottom: 0;
+}
+.meals__clear-week,
+.meals__sync,
+.day__clear {
+  font-size: var(--fs-small);
+}
+.meals__sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.day__clear {
+  margin-left: auto;
+}
+
+/* A meal's label row: its name, then small icon buttons (open the recipe, pick at random,
+   clear), sized to fit a day column on the wall tablet. */
+.meal__label {
+  flex-wrap: wrap;
+  gap: 0 4px;
+  min-width: 0;
+}
+/* The meal's name always shows in full; in a narrow day column its buttons drop below it. */
+.meal__name {
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
+.meal__actions {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  margin-left: auto;
+}
+.meal__action {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 24px;
+  border: none;
+  border-radius: var(--r);
+  background: none;
+  padding: 0;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.meal__action:hover {
+  color: var(--accent-text);
+}
+.meal__action--recipe {
+  color: var(--accent-text);
+}
+
+/* Template editor: name and people, meal switches, then a row per weekday. */
+.template-editor {
+  display: grid;
+  gap: 16px;
+}
+.template-editor h2 {
+  margin: 0;
+}
+.template-editor__basics {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.template-editor__meals {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.template-editor__tools {
+  gap: 12px;
+}
+.template-editor__days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.template-editor__day {
+  display: grid;
+  grid-template-columns: repeat(var(--meals, 1), minmax(0, 1fr));
+  align-items: end;
+  gap: 8px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.template-editor__weekday {
+  font-weight: 600;
+  align-self: center;
+}
+.template-editor__cell {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.template-editor__slot {
+  font-size: var(--fs-label);
+  color: var(--ink-2);
+}
+.template-editor__field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.template-editor__field input {
+  flex: 1;
+  min-width: 0;
+}
+.template-editor__actions {
+  gap: 12px;
+}
+:root[data-device='phone'] .template-editor__basics,
+:root[data-device='phone'] .template-editor__day {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.meal-templates__new {
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.meal-templates__starters {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.meal-templates__starters h3 {
+  margin: 0;
+}
+.meal-templates__notes {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+.meal-templates__group {
+  display: grid;
+  gap: 8px;
+}
+.meal-templates__group h3 {
+  margin: 8px 0 0;
+}
+/* Search the recipe book from a meal field. */
+.recipe-picker {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.recipe-picker input {
+  width: 100%;
+}
+.recipe-picker__list {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 280px;
+  overflow: auto;
+  background: var(--surface);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-lg);
+}
+.recipe-picker__option {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--r);
+  cursor: pointer;
+}
+.recipe-picker__option--active,
+.recipe-picker__option:hover {
+  background: var(--accent-soft);
+}
+.recipe-picker__meta {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+/* The weekday (and its day-template menu) on a line of its own, the meals below it. */
+.template-editor__weekday {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.template-editor__from {
+  max-width: 240px;
+}
+/* The editor gets more room than the template list. */
+.meal-templates:has(.template-editor) {
+  width: min(960px, 100%);
+}
+.template-editor__from {
+  font-size: var(--fs-small);
+  font-weight: 400;
+}
+.meal-templates__people {
+  max-width: 280px;
+}
+
+/* The combined grocery list for some meals, to look over before it's added. */
+.grocery-review {
+  display: grid;
+  gap: 12px;
+}
+.grocery-review h3 {
+  margin: 0;
+}
+.grocery-review__all {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.grocery-review__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow: auto;
+  border-top: 1px solid var(--rule);
+}
+.grocery-review__list > li {
+  border-bottom: 1px solid var(--rule);
+}
+.grocery-review__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.grocery-review__item input {
+  margin-top: 3px;
+}
+.grocery-review__item > span {
+  display: grid;
+  gap: 2px;
+}
+.grocery-review__line {
+  font-weight: 500;
+}
+.grocery-review__for {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(0 0 0 / 0.45);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.overlay__panel {
+  position: relative;
+  width: min(900px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 28px 32px;
+  box-shadow: var(--shadow-lg);
+}
+
+.overlay__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}

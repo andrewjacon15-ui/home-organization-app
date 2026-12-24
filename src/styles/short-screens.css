@@ -1,0 +1,27 @@
+/* --------------------------------------------------------------------------
+   Short screens (the wall tablet is 1280×720): a tighter rail so every
+   section fits without scrolling.
+   -------------------------------------------------------------------------- */
+
+@media (max-height: 820px) {
+  :root:not([data-device='phone']) .rail {
+    padding: 8px 6px;
+  }
+  :root:not([data-device='phone']) .rail__mark {
+    font-size: var(--fs-title);
+    margin-bottom: 6px;
+  }
+  :root:not([data-device='phone']) .rail__item {
+    padding: 7px 2px;
+    gap: 2px;
+  }
+  :root:not([data-device='phone']) .rail__item svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Tablets are touched, not clicked: bigger targets, no hover-only affordances. */
+:root[data-device='tablet'] {
+  --tap: 52px;
+}

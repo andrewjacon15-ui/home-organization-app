@@ -1,0 +1,347 @@
+/* --------------------------------------------------------------------------
+   Kitchen timers (features/timers)
+   -------------------------------------------------------------------------- */
+
+.timer-button {
+  position: relative;
+  color: var(--ink);
+}
+
+.timer-button__count {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.timer-backdrop {
+  z-index: 80;
+}
+
+.timer-panel {
+  width: min(620px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+.timer-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.timer-panel__sub {
+  margin: 6px 0 0;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.timer-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.timer-preset {
+  display: grid;
+  gap: 2px;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.timer-preset__label {
+  font-weight: 600;
+}
+
+.timer-preset__time {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .timer-preset:hover {
+    border-color: var(--accent);
+  }
+}
+
+.timer-custom {
+  display: grid;
+  grid-template-columns: 90px 90px 1fr auto;
+  gap: 8px;
+  align-items: end;
+}
+
+:root[data-device='phone'] .timer-custom {
+  grid-template-columns: 1fr 1fr;
+}
+
+.timer-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+}
+
+:root[data-device='phone'] .timer-row {
+  grid-template-columns: 1fr;
+}
+
+.timer-row--ringing,
+.timer-row--done {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.timer-row__info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.timer-row__label {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timer-row__clock {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-row--paused .timer-row__clock,
+.timer-row--ready .timer-row__clock {
+  color: var(--ink-2);
+}
+
+.timer-row__bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.timer-row__bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s linear;
+}
+
+.timer-row__actions {
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+/* Running timers stay in view in the corner on every screen. */
+.timer-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  /* Above the cooking screen too. */
+  z-index: 75;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+:root[data-device='phone'] .timer-dock {
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  right: 12px;
+}
+
+/* In the cooking screen's header, a row of chips that never covers the steps. */
+.timer-dock--inline {
+  position: static;
+  grid-column: 1 / -1;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.timer-dock--inline .timer-chip {
+  box-shadow: none;
+}
+
+:root[data-cooking] .timer-dock:not(.timer-dock--inline) {
+  display: none;
+}
+
+.timer-chip {
+  pointer-events: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 8px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+}
+
+.timer-chip__label {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.timer-chip__clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.timer-chip__more {
+  align-self: center;
+  min-width: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+
+/* On a phone the corner chip is small: it sits over the content, above the tab bar. */
+:root[data-device='phone'] .timer-dock:not(.timer-dock--inline) .timer-chip {
+  min-height: 40px;
+  padding: 6px 12px;
+  gap: 8px;
+}
+
+:root[data-device='phone'] .timer-dock:not(.timer-dock--inline) .timer-chip__label {
+  max-width: 110px;
+}
+
+.timer-chip--paused,
+.timer-chip--ready {
+  border-color: var(--rule-strong);
+}
+
+.timer-chip--paused .timer-chip__clock,
+.timer-chip--ready .timer-chip__clock {
+  color: var(--ink-2);
+}
+
+/* The alarm: above everything, sleep mode and the photo screensaver included. */
+.alarm {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  text-align: center;
+  animation: alarm-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes alarm-pulse {
+  50% {
+    filter: brightness(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alarm {
+    animation: none;
+  }
+}
+
+.alarm__list {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alarm__label {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.alarm__sub {
+  margin: 6px 0 0;
+  font-size: var(--fs-lead);
+  opacity: 0.85;
+}
+
+.alarm__actions {
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.alarm__stop,
+.alarm__snooze {
+  min-width: 160px;
+  min-height: 64px;
+  font-size: var(--fs-lead);
+}
+
+.alarm .alarm__stop {
+  background: var(--accent-ink);
+  color: var(--accent);
+  border-color: var(--accent-ink);
+}
+
+.alarm .alarm__snooze {
+  background: transparent;
+  color: var(--accent-ink);
+  border-color: var(--accent-ink);
+}
+
+:root[data-device='phone'] .cooking__pane > ul,
+:root[data-device='phone'] .cooking__pane > ol,
+:root[data-device='phone'] .cooking__pane > .cooking__one {
+  overflow: visible;
+}

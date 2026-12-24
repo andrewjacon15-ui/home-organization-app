@@ -1,0 +1,99 @@
+/* --------------------------------------------------------------------------
+   Rewards
+   -------------------------------------------------------------------------- */
+
+.reward-form {
+  display: grid;
+  grid-template-columns: 70px 1fr 90px auto auto;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+/* Phone layout (data-device is set by DeviceContext: real phones, and narrow windows). */
+:root[data-device='phone'] .reward-form {
+  grid-template-columns: 70px 1fr;
+}
+
+.reward-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0 24px;
+}
+
+.reward-card {
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  border-top: 3px solid var(--pill);
+}
+
+.reward-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.reward-card__name {
+  font-size: var(--fs-title);
+  flex: 1;
+font-weight: 600;
+letter-spacing: -0.015em;
+}
+
+.reward-card__balance {
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.reward-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.reward {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.reward__emoji {
+  font-size: var(--fs-title);
+}
+
+.reward__body {
+  flex: 1;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.reward__title {
+  font-weight: 600;
+}
+
+.reward__cost {
+  font-size: var(--fs-label);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.reward--ready .reward__title {
+  color: var(--pill);
+}
+
+.claimed-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  color: var(--ink-2);
+}

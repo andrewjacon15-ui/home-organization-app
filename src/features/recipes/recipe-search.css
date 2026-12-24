@@ -1,0 +1,673 @@
+/* --------------------------------------------------------------------------
+   Recipes: the three ways in, search screens, ranked results
+   -------------------------------------------------------------------------- */
+
+.recipe-home {
+  display: grid;
+  gap: 12px;
+  max-width: 880px;
+}
+
+.recipe-home__ask {
+  margin: 0 0 4px;
+  font-size: var(--fs-lead);
+}
+
+.recipe-choices {
+  display: grid;
+  gap: 12px;
+}
+
+.recipe-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  min-height: 96px;
+  padding: 18px 20px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+@media (hover: hover) {
+  .recipe-choice:hover {
+    border-color: var(--accent);
+  }
+}
+
+.recipe-choice:active {
+  background: var(--accent-soft);
+}
+
+.recipe-choice__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.recipe-choice__text {
+  display: grid;
+  gap: 4px;
+}
+
+.recipe-choice__text strong {
+  font-size: var(--fs-title);
+  font-weight: 600;
+}
+
+.recipe-choice__text span {
+  color: var(--ink-2);
+}
+
+.recipe-choice__go {
+  color: var(--ink-3);
+}
+
+.recipe-home__favorites {
+  margin-top: 12px;
+}
+
+.recipe-home__sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: var(--fs-lead);
+  color: var(--ink);
+}
+
+.recipe-home__sub svg {
+  color: var(--accent-text);
+}
+
+.recipe-home__chips {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* "‹ Recipes  Our recipes": the way back is always in the same place. */
+.recipe-trail {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.recipe-trail__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--tap);
+  padding: 0 14px 0 8px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.recipe-trail__title {
+  margin: 0;
+}
+
+.recipe-book__add {
+  justify-content: flex-end;
+}
+
+.finder {
+  display: grid;
+  gap: 16px;
+  max-width: 980px;
+}
+
+.finder__form {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+}
+
+.finder__form p {
+  margin: 0;
+}
+
+.finder__step {
+  font-size: var(--fs-lead);
+  font-weight: 600;
+}
+
+.finder__field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: var(--fs-small);
+}
+
+/* The box and the mic share one row, centered on each other. */
+.finder__input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Search by name: the button lines up with the box, below the field's label. */
+.finder__input--search {
+  align-items: end;
+}
+
+.finder__input textarea {
+  width: 100%;
+}
+
+.finder__mic {
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+}
+
+.finder__mic--on {
+  position: relative;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+/* Listening: two rings ripple out from the mic. */
+.finder__mic--on::before,
+.finder__mic--on::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  animation: mic-ripple 1.6s ease-out infinite;
+}
+
+.finder__mic--on::after {
+  animation-delay: 0.8s;
+}
+
+/* Getting voice ready: a ring turns around the mic instead. */
+.finder__mic--preparing::before {
+  inset: -5px;
+  border-color: var(--accent) transparent transparent transparent;
+  animation: spin 0.9s linear infinite;
+}
+
+.finder__mic--preparing::after {
+  display: none;
+}
+
+@keyframes mic-ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* What the mic is hearing, live. */
+.listening {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: var(--r);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.listening__bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  height: 24px;
+}
+
+.listening__bars span {
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: center;
+  animation: voice-bar 0.9s ease-in-out infinite, voice-bump 0.35s ease-out;
+}
+
+.listening__bars span:nth-child(2) {
+  animation-delay: -0.6s, 0s;
+}
+
+.listening__bars span:nth-child(3) {
+  animation-delay: -0.3s, 0s;
+}
+
+.listening__bars span:nth-child(4) {
+  animation-delay: -0.75s, 0s;
+}
+
+.listening__bars span:nth-child(5) {
+  animation-delay: -0.15s, 0s;
+}
+
+.listening--preparing .listening__bars span {
+  animation: voice-wait 1.2s ease-in-out infinite;
+}
+
+.listening__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.listening__label {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+@keyframes voice-bar {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* Each new word: the bars jump. */
+@keyframes voice-bump {
+  from {
+    filter: brightness(1.35);
+  }
+}
+
+@keyframes voice-wait {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scaleY(0.25);
+    opacity: 1;
+  }
+}
+
+/* A web search running: a moving magnifier and placeholder cards. */
+.searching {
+  display: grid;
+  gap: 12px;
+}
+
+.searching__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.searching__icon {
+  display: inline-grid;
+  place-items: center;
+  animation: search-look 1.4s ease-in-out infinite;
+}
+
+.searching__cards {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.searching__card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+}
+
+.searching__line {
+  display: block;
+  height: 12px;
+  width: 80%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--rule) 0%, var(--accent-soft) 50%, var(--rule) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+
+.searching__line--title {
+  height: 16px;
+  width: 55%;
+}
+
+.searching__line--short {
+  width: 35%;
+}
+
+@keyframes search-look {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  25% {
+    transform: translate(4px, -2px) rotate(8deg);
+  }
+  75% {
+    transform: translate(-4px, 2px) rotate(-8deg);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finder__mic--on::before,
+  .finder__mic--on::after,
+  .listening__bars span,
+  .searching__icon,
+  .searching__line {
+    animation: none;
+  }
+
+  .listening__bars span {
+    transform: scaleY(0.6);
+  }
+}
+
+.finder__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.finder__understood {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.finder__where {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+:root[data-device='phone'] .finder__where {
+  grid-template-columns: 1fr;
+}
+
+.finder__choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 12px 16px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.finder__choice > span {
+  display: grid;
+  gap: 2px;
+}
+
+.finder__choice > span > span {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+
+.finder__choice svg {
+  color: var(--accent-text);
+  flex: none;
+}
+
+.finder__choice--on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.finder__choice:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* What results are sorted by: a switch above them, no new search. */
+.finder__priority {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+.finder__more {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+
+.finder__how {
+  margin: 0;
+}
+
+.finder__off {
+  padding: 14px 16px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--r);
+}
+
+.finder__link {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+
+.finder__link p {
+  margin: 0;
+}
+
+.result-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result-card {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+}
+
+.result-card__rank {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.result-card__body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.result-card__title {
+  justify-self: start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font-size: var(--fs-title);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.result-card__meta,
+.result-card__have {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+
+.result-card__have {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.result-card__missing {
+  color: var(--ink);
+}
+
+.result-card__reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result-card__reasons li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+
+.result-card__meters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px 16px;
+}
+
+.meter {
+  display: grid;
+  gap: 3px;
+}
+
+.meter__label {
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+}
+
+.meter__track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.meter__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.result-card__preview {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 24px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+:root[data-device='phone'] .result-card__preview {
+  grid-template-columns: 1fr;
+}
+
+.result-card__preview h4 {
+  margin: 0 0 6px;
+}
+
+.result-card__preview ul,
+.result-card__preview ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.result-card__actions {
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Settings: editable chip lists (pantry staples, recipe sites) */
+.chip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-list__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 4px;
+}
+
+.chip-list__remove {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}

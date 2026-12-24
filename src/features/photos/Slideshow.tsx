@@ -10,7 +10,7 @@ interface Props {
 }
 
 const MAX_VIDEO_MS = 60_000
-/** The cross-fade in index.css (.slideshow__layer): the drift keeps moving through it. */
+/** The cross-fade in photos.css (.slideshow__layer): the drift keeps moving through it. */
 const FADE_MS = 1600
 /** Each photo drifts a different way, so the slideshow never feels like a loop. */
 const DRIFTS = ['in-left', 'in-right', 'out-up', 'in-down'] as const

@@ -1,0 +1,131 @@
+/* --------------------------------------------------------------------------
+   Calendar surfaces (see docs/STYLE-GUIDE.md → Calendar)
+   -------------------------------------------------------------------------- */
+
+/* Day columns inside the week card: no card of their own, just a hairline between. */
+.week > .card {
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 10px 8px;
+}
+
+.week > .card + .card {
+  border-left: 1px solid var(--rule);
+}
+
+.week > .day--today {
+  background: var(--accent-soft);
+}
+
+.schedule-day--today {
+  box-shadow: none;
+  background: var(--accent-soft);
+}
+
+.schedule-day:last-child {
+  border-bottom: none;
+}
+
+/* Today's date sits in a filled circle, the way every modern calendar marks it. */
+.day--today .day__date,
+.schedule-day--today .day__date,
+.month-cell--today .month-cell__num,
+.home-day--today .home-day__name b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  width: 1.6em;
+  height: 1.6em;
+  padding: 0;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.day__count,
+.home-day .day__count {
+  color: var(--ink-3);
+}
+
+/* Home day cells: hairlines inside the panel's own box (and no default button border on Next Week). */
+.home-day {
+  border: 0;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Touch screens scroll by swiping; scrollbars are just clutter there. */
+:root[data-device='tablet'] *,
+:root[data-device='phone'] * {
+  scrollbar-width: none;
+}
+
+:root[data-device='tablet'] *::-webkit-scrollbar,
+:root[data-device='phone'] *::-webkit-scrollbar {
+  display: none;
+}
+
+.setting-row:last-child {
+  border-bottom: none;
+}
+
+/* Lists & Chores: whose items to show (Everyone · Me · a person). */
+.people-filter {
+  justify-self: start;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.people-filter .segmented__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.people-filter__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pill);
+}
+
+/* Destructive action: danger fill, white text. */
+.button--danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Photos → Select: a check circle on each thumbnail; picked ones get an accent ring. */
+.photos__check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: rgb(0 0 0 / 0.25);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.photos__thumb--picked {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.photos__thumb--picked .photos__check {
+  background: var(--accent);
+  border-color: var(--accent);
+}

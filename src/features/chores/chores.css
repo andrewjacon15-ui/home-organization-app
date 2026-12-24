@@ -1,0 +1,25 @@
+/* --------------------------------------------------------------------------
+   Chores
+   -------------------------------------------------------------------------- */
+
+.chore-form {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto 80px auto;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* Phone layout (data-device is set by DeviceContext: real phones, and narrow windows). */
+:root[data-device='phone'] .chore-form {
+  grid-template-columns: 1fr 1fr;
+}
+
+.chore {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--rule);
+  padding: 4px 0 4px 4px;
+  min-height: 60px;
+}

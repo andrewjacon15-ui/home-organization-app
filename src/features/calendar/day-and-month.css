@@ -1,0 +1,115 @@
+/* --------------------------------------------------------------------------
+   Calendar: one day, and the phone's month (dots + the picked day)
+   -------------------------------------------------------------------------- */
+
+.calendar__board {
+  min-width: 0;
+}
+
+.day-view {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+.day-view__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.day-view__head h3 {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.day-view .events,
+.month-agenda__day .events {
+  display: grid;
+  gap: 8px;
+}
+.day-forecast {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+.day-forecast .day-weather__rain {
+  margin: 0;
+}
+
+.month-agenda {
+  display: grid;
+  gap: 16px;
+}
+.month__grid--dots {
+  border-left: none;
+}
+.month-cell--dot {
+  min-height: 0;
+  height: 52px;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  padding: 6px 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  cursor: pointer;
+}
+:root[data-device='phone'] .month-cell--dot {
+  min-height: 0;
+}
+.month-cell--dot.month-cell--today {
+  box-shadow: none;
+}
+.month-cell--dot .month-cell__date {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  line-height: 1;
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+.month-cell--dot.month-cell--today .month-cell__date {
+  /* Overrides the left-aligned circle the bigger views use, so today centers in its cell. */
+  justify-self: center;
+  width: 32px;
+  height: 32px;
+  color: var(--accent);
+  background: none;
+  font-weight: 600;
+}
+.month-cell--dot.month-cell--selected .month-cell__date {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.month-cell__dots {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+.month-cell__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+}
+.month-agenda .month__head span {
+  padding: 0;
+  text-align: center;
+}
+.month-agenda__day {
+  display: grid;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}

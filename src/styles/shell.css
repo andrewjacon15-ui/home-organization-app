@@ -1,0 +1,226 @@
+/* --------------------------------------------------------------------------
+   Shell: two independent panels. The side bar and the main panel each fill
+   the screen height and scroll on their own; the page itself never scrolls.
+   -------------------------------------------------------------------------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.rail {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 14px 10px;
+  border-right: 1px solid var(--rule);
+  background: var(--surface);
+  z-index: 10;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* The family's initial as an app mark. */
+.rail__mark {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.rail__item {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 10px 4px 9px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+@media (hover: hover) {
+  .rail__item:hover {
+    background: var(--paper-2);
+    color: var(--ink);
+  }
+}
+
+.rail__item--active,
+.rail__item--active:hover {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* The main panel: its own scroller, content centred up to a comfortable width. */
+.app {
+  /* Anything absolutely placed (screen-reader labels) stays inside this scroller, never stretching the page. */
+  position: relative;
+  height: 100dvh;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  padding: max(20px, env(safe-area-inset-top)) max(var(--gutter), calc((100% - 1360px) / 2)) 32px;
+}
+
+:root[data-device='tablet'] .app {
+  scrollbar-width: none;
+}
+
+:root[data-device='tablet'] .app::-webkit-scrollbar {
+  display: none;
+}
+
+.masthead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 24px;
+  margin-bottom: 20px;
+}
+
+.masthead__date {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.masthead__day {
+  font-size: var(--fs-display);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.masthead__full {
+  font-size: var(--fs-display);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink-2);
+}
+
+.masthead__meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-self: end;
+}
+
+.masthead__time {
+  font-size: var(--fs-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.masthead__name {
+  grid-column: 1 / -1;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.current-weather {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.weather-icon {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.day-weather {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.content {
+  display: grid;
+  /* minmax(0, …) so a wide child (a swipeable strip) scrolls instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+/* Cut off from the server: what's shown is this device's saved copy. */
+.masthead__offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 2px 12px;
+  border: 1px solid var(--warn);
+  border-radius: 999px;
+  color: var(--warn);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* A page (or the whole app) that broke: what happened and how to get going again. */
+.crash {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+  margin: 24px auto;
+}
+.crash__title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 600;
+}
+.crash p {
+  margin: 0;
+}
+.crash__detail {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+}
+
+.update-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  margin-bottom: 16px;
+  border-radius: var(--r-lg);
+  background: var(--accent-soft);
+  font-weight: 500;
+}
