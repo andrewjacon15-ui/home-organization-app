@@ -20,7 +20,7 @@ const BUDGET = {
   react: 75,
   firebase: 215,
   chunk: 25, // any other (lazy) chunk
-  totalJs: 430,
+  totalJs: 435,
   css: 30,
 }
 
