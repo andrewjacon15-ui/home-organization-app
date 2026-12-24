@@ -86,14 +86,17 @@ export function Slideshow({ photos, seconds, shuffle, volume = 0, onExit }: Prop
   )
 }
 
-/** A slideshow video: plays (at the family's video volume) while its layer shows, pauses otherwise. */
+/**
+ * A slideshow video: plays at the family's video volume while its layer shows. Fading out, it
+ * goes quiet but keeps moving (two never play sound over each other).
+ */
 function SlideVideo({ src, active, volume, onEnded }: { src: string; active: boolean; volume: number; onEnded: () => void }) {
   const ref = useRef<HTMLVideoElement>(null)
   useEffect(() => {
     const el = ref.current
     if (!el) return
     if (active) void playWithSound(el, volume)
-    else el.pause()
+    else el.muted = true
   }, [active, volume])
   return <video ref={ref} className="slideshow__media" src={src} muted playsInline onEnded={onEnded} />
 }

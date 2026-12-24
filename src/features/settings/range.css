@@ -7,7 +7,7 @@
   min-width: 0;
 }
 
-/* As specific as index.css's ".setting-row input:not(.switch)…" width cap, which a slider shouldn't get. */
+/* As specific as the settings rows' ".setting-row input:not(.switch)…" width cap, which a slider shouldn't get. */
 .setting-row .range-row input.range:not(.switch):not([type='color']):not([type='checkbox']):not([type='radio']) {
   appearance: none;
   flex: 1;

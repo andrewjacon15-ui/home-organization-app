@@ -129,7 +129,7 @@ export function PhotoLibrary({ photos, videoVolume = 0, progress, onUpload, onCa
       {selected && (
         <div className="photos__backdrop" onClick={() => setOpen(null)}>
           <div className="photos__detail" role="dialog" aria-label="Photo details" onClick={(e) => e.stopPropagation()}>
-            {selected.kind === 'video' ? <video src={selected.url} controls playsInline ref={(el) => void (el && setSound(el, videoVolume))} /> : <img src={selected.url} alt={selected.caption} />}
+            {selected.kind === 'video' ? <video src={selected.url} controls playsInline onLoadedMetadata={(e) => setSound(e.currentTarget, videoVolume)} /> : <img src={selected.url} alt={selected.caption} />}
             <CaptionField key={selected.id} value={selected.caption} onSave={(c) => onCaption(selected, c)} />
             <div className="row photos__actions">
               <button
