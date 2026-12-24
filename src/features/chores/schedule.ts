@@ -154,7 +154,18 @@ export function pruneCompletions(completions: Record<string, string>, today: str
   return Object.fromEntries(Object.entries(completions).filter(([k]) => k >= cutoff))
 }
 
-export type RepeatChoice = 'none' | 'daily' | 'weekdays' | 'weekly' | 'biweekly' | 'monthly'
+/**
+ * What checking off (or un-checking) one day of a repeating chore changes in its completions:
+ * that day, plus days old enough to forget. Saved field by field, never as the whole map, so a
+ * device with an older copy can't wipe out a day another device just checked off.
+ */
+export function completionChanges(completions: Record<string, string>, date: string, done: boolean, who: string | null, today: string): { set: Record<string, string>; remove: string[] } {
+  const cutoff = addDays(today, -90)
+  const old = Object.keys(completions).filter((k) => k < cutoff && k !== date)
+  return done ? { set: { [date]: who ?? '' }, remove: old } : { set: {}, remove: [date, ...old] }
+}
+
+export type RepeatChoice ='none' | 'daily' | 'weekdays' | 'weekly' | 'biweekly' | 'monthly'
 
 /** The add-chore form's repeat menu as a stored rule. */
 export function toRepeat(choice: RepeatChoice, days: number[]): ChoreRepeat | null {

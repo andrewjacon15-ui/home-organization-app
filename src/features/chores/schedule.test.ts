@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Chore } from '../../types'
-import { dueLabel, occurrencesOn, occursOn, pruneCompletions, repeatLabel } from './schedule'
+import { completionChanges, dueLabel, occurrencesOn, occursOn, pruneCompletions, repeatLabel } from './schedule'
 
 const chore = (over: Partial<Chore> & Pick<Chore, 'id' | 'title'>): Chore => ({ assigneeId: 'a', dueDate: '2026-09-28', done: false, points: 1, ...over })
 const at = (s: string) => new Date(s)
@@ -90,6 +90,17 @@ describe('repeatLabel', () => {
     expect(repeatLabel({ freq: 'weekly', interval: 1, days: [1, 2, 3, 4, 5] })).toBe('Weekdays')
     expect(repeatLabel({ freq: 'weekly', interval: 2, days: [0, 3] })).toMatch(/^Every 2 weeks on /)
     expect(repeatLabel({ freq: 'monthly', interval: 1 })).toBe('Every month')
+  })
+})
+
+describe('completionChanges', () => {
+  it('touches only the day checked off (and days old enough to forget), so two devices never undo each other', () => {
+    const before = { '2026-08-01': 'a', '2026-12-20': 'a' }
+    expect(completionChanges(before, '2026-12-24', true, 'b', '2026-12-24')).toEqual({ set: { '2026-12-24': 'b' }, remove: ['2026-08-01'] })
+    // Another device checked off the 23rd meanwhile: nothing here mentions it, so it stays.
+    expect(JSON.stringify(completionChanges(before, '2026-12-24', true, 'b', '2026-12-24'))).not.toContain('2026-12-23')
+    expect(completionChanges(before, '2026-12-20', false, null, '2026-12-24')).toEqual({ set: {}, remove: ['2026-12-20', '2026-08-01'] })
+    expect(completionChanges({}, '2026-12-24', true, null, '2026-12-24')).toEqual({ set: { '2026-12-24': '' }, remove: [] })
   })
 })
 
