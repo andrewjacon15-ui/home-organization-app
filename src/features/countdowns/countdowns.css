@@ -1,0 +1,135 @@
+/* --------------------------------------------------------------------------
+   Home → Countdowns
+   -------------------------------------------------------------------------- */
+
+/* One row on wide screens: the heading and Add on the left, the countdowns beside them. */
+.home-panel--countdowns {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 8px 14px;
+}
+.home-panel--countdowns .home-panel__head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 0;
+}
+.home-panel--countdowns .countdowns,
+.home-panel--countdowns .countdowns__empty {
+  flex: 1;
+  min-width: 0;
+}
+.home-panel--countdowns .countdowns__form {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.countdowns__add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.countdowns__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.countdowns__form input:first-of-type {
+  flex: 1 1 180px;
+}
+.countdowns__empty {
+  margin: 0 0 4px;
+}
+.countdowns {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 2px;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.countdowns::-webkit-scrollbar {
+  display: none;
+}
+/* The number and its unit in a fixed column on the left; the title and date beside it,
+   both centered on the card's middle line. */
+.countdown {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: 3.25em minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 190px;
+  padding: 6px 30px 6px 6px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: var(--paper);
+}
+.countdown--today {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.countdown__days {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 0;
+  border-right: 1px solid var(--rule);
+}
+.countdown__count {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+}
+.countdown--today .countdown__count {
+  font-size: var(--fs-body);
+}
+.countdown__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.countdown__unit,
+.countdown__date {
+  font-size: var(--fs-label);
+  line-height: 1.2;
+  color: var(--ink-2);
+}
+.countdown__title {
+  font-size: var(--fs-body);
+  line-height: 1.25;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+.countdown__remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  color: var(--ink-3);
+}
+
+/* Phones: the heading and Add on one line, the countdowns underneath at full width. */
+:root[data-device='phone'] .home-panel--countdowns {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+:root[data-device='phone'] .home-panel--countdowns .home-panel__head {
+  flex-direction: row;
+  align-items: center;
+}
+:root[data-device='phone'] .home-panel--countdowns .countdowns {
+  flex: none;
+}

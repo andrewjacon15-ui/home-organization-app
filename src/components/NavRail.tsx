@@ -24,7 +24,7 @@ interface Props<T extends string> {
 /**
  * The wall display's left rail, which becomes a bottom bar on phones: there, only
  * the `phone` tabs show, plus a More button that opens a sheet with the rest.
- * (Which layout applies is pure CSS; see "Phones" in index.css.)
+ * (Which layout applies is pure CSS; see styles/phone.css.)
  */
 export function NavRail<T extends string>({ tabs, current, title, onSelect, onPin, barSize = 4 }: Props<T>) {
   const [moreOpen, setMoreOpen] = useState(false)

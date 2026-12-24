@@ -1,8 +1,13 @@
 # Family Organizer — Style Guide
 
-How the app looks and why. Every value below is a token in `src/index.css` (`:root`);
+How the app looks and why. Every value below is a token in `src/styles/tokens.css` (`:root`);
 use the token, never a raw value, so light/dark, text size, and the family's accent
 color keep working.
+
+Where styles live: `src/index.css` imports every stylesheet, in load order. Each part of the
+app has its own beside its code (`src/features/calendar/calendar.css`, …); shared pieces are in
+`src/styles/` (tokens, base, the shell, phone and short-screen layouts). Order matters, since
+later rules win ties: put a new file where it belongs in that list, not just at the end.
 
 ## Principles
 

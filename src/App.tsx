@@ -181,7 +181,7 @@ function Home({ familyId, userId }: { familyId: string; userId: string }) {
     }
   }
 
-  // Theme, highlight color, text size, and density are page-wide CSS variables (see index.css).
+  // Theme, highlight color, text size, and density are page-wide CSS variables (see styles/tokens.css).
   const textSize = textSizeFor(settings, device)
   useEffect(() => {
     const root = document.documentElement

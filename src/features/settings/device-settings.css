@@ -1,0 +1,103 @@
+/* --------------------------------------------------------------------------
+   Settings → Device & side bar
+   -------------------------------------------------------------------------- */
+
+.setting-row--stacked {
+  display: grid;
+  justify-content: stretch;
+  gap: 12px;
+}
+
+.sidebar-grid {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sidebar-grid th,
+.sidebar-grid td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--rule);
+  text-align: center;
+  font-weight: 400;
+}
+
+.sidebar-grid thead th {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  color: var(--ink-2);
+  vertical-align: bottom;
+}
+
+.sidebar-grid th:first-child {
+  text-align: left;
+}
+
+.sidebar-grid__tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-grid__tab svg {
+  width: 20px;
+  height: 20px;
+  color: var(--ink-2);
+}
+
+.sidebar-grid__current {
+  background: var(--paper-2);
+}
+
+thead .sidebar-grid__current {
+  color: var(--ink);
+}
+
+.sidebar-grid__this {
+  display: block;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--accent-text);
+}
+
+.sidebar-grid input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  accent-color: var(--accent);
+}
+
+/* A day with more events than fit: fade the list and say so at the foot of the day (see useOverflowCue). */
+.events.day--more {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), rgb(0 0 0 / 0.1) calc(100% - 28px));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), rgb(0 0 0 / 0.1) calc(100% - 28px));
+}
+
+.day:has(> .events.day--more)::after {
+  content: 'Scroll for more ↓';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 5px 0 6px;
+  font-size: var(--fs-label);
+  font-weight: 500;
+  color: var(--ink-2);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Short screens (the wall tablet): tighter masthead so the calendar gets the height. */
+@media (max-height: 820px) {
+  :root:not([data-device='phone']) .app {
+    padding-top: 12px;
+    padding-bottom: 16px;
+  }
+  :root:not([data-device='phone']) .masthead {
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  :root:not([data-device='phone']) .content {
+    gap: 12px;
+  }
+}

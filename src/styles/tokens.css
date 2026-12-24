@@ -1,0 +1,125 @@
+/* ==========================================================================
+   Family Organizer — design system (see docs/STYLE-GUIDE.md)
+   Paperwhite: warm e-reader paper, near-black ink, hairline rules instead of
+   shadows, and color only where it means something (people, today, status).
+   One typeface (Inter) in three weights; a warm "Night" variant for dark.
+   ========================================================================== */
+
+:root {
+  --sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Neutrals (paperwhite): warm paper, near-black ink */
+  --paper: #f3f0e8; /* app background: the "page" */
+  --paper-2: #e9e5da; /* hover and subtle fills */
+  --surface: #faf8f2; /* cards and panels: a shade lighter than the page */
+  --ink: #1c1b18; /* text */
+  --ink-2: #5a564d; /* secondary text */
+  --ink-3: #9a9588; /* placeholders, disabled */
+  --rule: #dfdacd; /* borders and dividers */
+  --rule-strong: #c8c1b2; /* input borders, hover borders */
+  --danger: #b42318;
+  /* Rain and snow in the forecast. */
+  --rain: #2f6fb3;
+  /* Needs attention (a recipe to review, a warning badge) and favorites. */
+  --warn: #b45309;
+
+  /* Accent: set from settings at runtime (App.tsx), with a soft tint and a dark-mode text variant */
+  --accent: #1d4ed8;
+  --accent-ink: #ffffff;
+  --accent-soft: #1d4ed81f;
+  --accent-text: var(--accent);
+
+  /* Shape and depth */
+  --r: 8px; /* controls, chips */
+  --r-lg: 14px; /* cards, panels */
+  /* Paper doesn't cast shadows: cards are drawn with hairlines. Only things that float
+     above the page (menus, dialogs) get a soft shadow. */
+  --shadow-sm: none;
+  --shadow: 0 0 0 1px var(--rule);
+  --shadow-lg: 0 12px 32px rgb(60 50 30 / 0.14), 0 0 0 1px var(--rule);
+
+  --tap: 48px;
+  --gutter: 24px;
+  --rail: 88px;
+
+  /* Type: one family; weights 400 / 500 / 600. Every size is one of these steps. */
+  --fs-micro: 0.625rem; /* initials in tiny badges */
+  --fs-label: 0.75rem; /* captions, nav labels */
+  --fs-small: 0.8125rem; /* meta: times, hints, counts */
+  --fs-body: 0.9375rem;
+  --fs-lead: 1.0625rem; /* card and item titles */
+  --fs-title: 1.375rem; /* section titles, day numbers */
+  --fs-display: 1.875rem; /* page titles, the header date and clock */
+  --fs-hero: 3rem; /* slideshow clock */
+
+
+  color-scheme: light;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  /* Inter: straight-sided 1, open digits, tabular-friendly. */
+  font-feature-settings: 'cv05', 'cv08', 'ss03';
+}
+
+:root[data-theme='dark'] {
+  --paper: #151412;
+  --paper-2: #23211d;
+  --surface: #1c1b18;
+  --ink: #ece7dc;
+  --ink-2: #aca596;
+  --ink-3: #736d61;
+  --rule: #2e2c27;
+  --rule-strong: #3d3a33;
+  --danger: #f97066;
+  --rain: #6aa8e0;
+  --warn: #f5a524;
+  --accent-text: var(--accent-text-dark, #8fb0ff);
+  --shadow-sm: none;
+  --shadow: 0 0 0 1px var(--rule);
+  --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.55), 0 0 0 1px var(--rule);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'],
+  :root:not([data-theme]) {
+    --paper: #151412;
+    --paper-2: #23211d;
+    --surface: #1c1b18;
+    --ink: #ece7dc;
+    --ink-2: #aca596;
+    --ink-3: #736d61;
+    --rule: #2e2c27;
+    --rule-strong: #3d3a33;
+    --danger: #f97066;
+    --rain: #6aa8e0;
+    --warn: #f5a524;
+    --accent-text: var(--accent-text-dark, #8fb0ff);
+    --shadow-sm: none;
+    --shadow: 0 0 0 1px var(--rule);
+    --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.55), 0 0 0 1px var(--rule);
+    color-scheme: dark;
+  }
+}
+
+/* Text size & density */
+:root[data-device='tablet'] {
+  font-size: 17px;
+}
+:root[data-text-size='small'] {
+  font-size: 15px;
+}
+:root[data-text-size='large'] {
+  font-size: 19px;
+}
+:root[data-density='compact'] {
+  --tap: 40px;
+  --gutter: 16px;
+}
+:root[data-density='comfortable'] {
+  --tap: 56px;
+  --gutter: 32px;
+}

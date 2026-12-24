@@ -1,0 +1,62 @@
+/* --------------------------------------------------------------------------
+   Settings → Calendar links
+   -------------------------------------------------------------------------- */
+
+.link-help {
+  margin: 4px 0 12px;
+}
+.link-help summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 500;
+}
+.link-help dl {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 6px;
+}
+.link-help dt {
+  font-weight: 600;
+  margin-top: 6px;
+}
+.link-help dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+.link-help p {
+  margin: 6px 0 0;
+  font-size: var(--fs-small);
+}
+
+.link-form {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.link-form > .row {
+  grid-column: 1 / -1;
+  order: 1;
+}
+.link-form > .button {
+  white-space: nowrap;
+}
+
+.calendar-item__status {
+  display: block;
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.calendar-item__status--error {
+  color: var(--danger);
+}
+.calendar-item__url {
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+:root[data-device='phone'] .link-form {
+  grid-template-columns: minmax(0, 1fr);
+}
