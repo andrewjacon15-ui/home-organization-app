@@ -1,0 +1,8 @@
+/* The daily summary with some parts hidden (Settings → Home screen): what's left fills the space. */
+.summary__grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.summary__pair--single {
+  grid-template-columns: minmax(0, 1fr);
+}

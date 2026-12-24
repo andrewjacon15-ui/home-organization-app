@@ -3,6 +3,7 @@ import { ArrowDownIcon, ArrowUpIcon } from '../../components/Icons'
 import { DEVICE_LABELS, type Device } from '../../lib/device'
 import { useDevice } from '../../lib/DeviceContext'
 import { HOME_CALENDAR_DAYS, HOME_PANELS, HOME_PANELS_VERSION, homeCalendarDays, homePanelsFor, type HomePanel } from '../home/homePanels'
+import { SUMMARY_PARTS, summaryHiddenFor, type SummaryPart } from '../home/summaryParts'
 import { SettingsSection } from './SettingRows'
 import { useSettings } from './SettingsContext'
 import { homeStyleFor, type DisplaySettings } from './settingsApi'
@@ -59,6 +60,35 @@ export function HomePanelEditor({ value, device, version = HOME_PANELS_VERSION, 
         )
       })}
     </ol>
+  )
+}
+
+/** Which parts of the daily summary a device shows: tick to show. Builds each change on the last one sent. */
+export function SummaryPartsEditor({ value, device, onChange }: { value: DisplaySettings['summaryHidden']; device: Device; onChange: (next: NonNullable<DisplaySettings['summaryHidden']>) => void }) {
+  const [local, setLocal] = useState(value)
+  const [seen, setSeen] = useState(value)
+  if (seen !== value) {
+    setSeen(value)
+    setLocal(value)
+  }
+  const hidden = summaryHiddenFor({ summaryHidden: local }, device)
+  const toggle = (id: SummaryPart, on: boolean) => {
+    const list = SUMMARY_PARTS.map((p) => p.id).filter((p) => (p === id ? !on : hidden.has(p)))
+    const next = { ...local, [device]: list }
+    setLocal(next)
+    onChange(next)
+  }
+  return (
+    <ul className="home-panels" aria-label={`Daily summary on ${DEVICE_LABELS[device].toLowerCase()}`}>
+      {SUMMARY_PARTS.map(({ id, label }) => (
+        <li key={id} className={`home-panels__row${hidden.has(id) ? ' home-panels__row--off' : ''}`}>
+          <label className="home-panels__label">
+            <input type="checkbox" checked={!hidden.has(id)} onChange={(e) => toggle(id, e.target.checked)} />
+            {label}
+          </label>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -133,6 +163,12 @@ export function HomeScreenSettings() {
       />
       )}
       {homeStyleFor(settings, device) === 'panels' && <HomeCalendarDaysRow />}
+      {homeStyleFor(settings, device) === 'summary' && (
+        <>
+          <p className="settings-note">On the summary (countdowns are under Countdowns). Hidden parts don't load.</p>
+          <SummaryPartsEditor value={settings.summaryHidden} device={device} onChange={(summaryHidden) => void update({ summaryHidden })} />
+        </>
+      )}
     </SettingsSection>
   )
 }

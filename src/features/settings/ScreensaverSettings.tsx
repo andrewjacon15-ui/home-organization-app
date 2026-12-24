@@ -1,5 +1,5 @@
 import { useScreensaver } from '../photos/ScreensaverContext'
-import { SelectRow, SettingsSection, ToggleRow } from './SettingRows'
+import { RangeRow, SelectRow, SettingsSection, ToggleRow } from './SettingRows'
 import { useSettings } from './SettingsContext'
 
 const AFTER_MINUTES = [1, 2, 5, 10, 15, 30, 60]
@@ -35,6 +35,13 @@ export function ScreensaverSettings() {
           <ToggleRow label="Shuffle" hint="Otherwise newest first." checked={settings.screensaverShuffle} onChange={(v) => save({ screensaverShuffle: v })} />
         </>
       )}
+      <RangeRow
+        label="Video sound"
+        hint="For videos in the slideshow and the photo library. Some screens stay silent until they've been tapped once."
+        value={settings.videoVolume}
+        format={(v) => (v === 0 ? 'Off' : `${v}%`)}
+        onCommit={(v) => save({ videoVolume: v })}
+      />
       <div className="setting-row">
         <span className="setting-row__label">
           Preview

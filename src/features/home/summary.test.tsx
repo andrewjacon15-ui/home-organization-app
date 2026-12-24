@@ -7,6 +7,7 @@ import { StaticWeather } from '../weather/WeatherContext'
 import type { Forecast } from '../weather/weatherApi'
 import { DailySummary } from './DailySummary'
 import { daySentence, greeting, nextUp, relative, timeline, weatherLine } from './summary'
+import { summaryHiddenFor, type SummaryPart } from './summaryParts'
 
 const at = (h: number, m = 0, day = 9) => new Date(2026, 9, day, h, m)
 const ev = (id: string, title: string, start: Date, end: Date, extra: Partial<OwnedEvent> = {}): OwnedEvent => ({ id, source: 'manual', title, start, end, allDay: false, ownerIds: [], calendarKeys: [], ...extra }) as OwnedEvent
@@ -105,5 +106,57 @@ describe('DailySummary', () => {
     expect(within(countdowns).getByRole('listitem', { name: /^Halloween: 22 days/ })).toBeInTheDocument()
     fireEvent.click(within(countdowns).getByRole('button', { name: 'Edit countdowns' }))
     expect(onNavigate).toHaveBeenCalledWith('countdowns')
+  })
+
+  const summary = (hidden: SummaryPart[]) => {
+    const chores = occurrencesOn([chore('t', 'Trash out', 'sam')], '2026-10-09', '2026-10-09')
+    return render(
+      <StaticWeather forecast={null}>
+        <DailySummary
+          today="2026-10-09"
+          now={at(9, 40)}
+          events={[ev('a', 'Dentist', at(10), at(11))]}
+          members={members}
+          calendars={[]}
+          chores={chores}
+          dinner="Tacos"
+          tomorrowDinner=""
+          grocery={[]}
+          countdowns={[]}
+          onNavigate={vi.fn()}
+          onToggleChore={vi.fn()}
+          hidden={new Set(hidden)}
+        />
+      </StaticWeather>,
+    )
+  }
+
+  it('leaves out the parts a device hides, and the sentence stops mentioning them', () => {
+    const { container } = summary(['chores', 'dinner', 'ahead'])
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^1 event\.$/)
+    expect(screen.queryByRole('region', { name: 'Chores' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Coming up' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Dinner/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Grocery list/ })).toBeInTheDocument()
+    expect(container.querySelector('.summary__pair--single')).not.toBeNull()
+    expect(container.querySelector('.summary__grid--single')).toBeNull()
+  })
+
+  it('uses one column when a whole side is hidden', () => {
+    const { container } = summary(['next', 'today'])
+    expect(screen.queryByRole('region', { name: 'Up next' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Today' })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Chores' })).toBeInTheDocument()
+    expect(container.querySelector('.summary__main')).toBeNull()
+    expect(container.querySelector('.summary__grid--single')).not.toBeNull()
+  })
+})
+
+describe('summaryHiddenFor', () => {
+  it('reads each kind of device on its own and ignores names it does not know', () => {
+    const s = { summaryHidden: { tablet: ['grocery', 'weather'], phone: [] } }
+    expect([...summaryHiddenFor(s, 'tablet')]).toEqual(['grocery'])
+    expect(summaryHiddenFor(s, 'phone').size).toBe(0)
+    expect(summaryHiddenFor({}, 'desktop').size).toBe(0)
   })
 })

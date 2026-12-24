@@ -67,6 +67,7 @@ export function ScreensaverProvider({ familyId, children, kiosk: kioskProp }: { 
           photos={photos}
           seconds={settings.screensaverSeconds}
           shuffle={settings.screensaverShuffle}
+          volume={settings.videoVolume}
           onExit={() => {
             lastActivity.current = Date.now()
             setActive(false)

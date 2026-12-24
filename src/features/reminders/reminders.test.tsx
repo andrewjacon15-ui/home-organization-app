@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { choose } from '../../test-utils'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -105,6 +105,40 @@ describe('ReminderSettings', () => {
     await user.click(screen.getByRole('switch', { name: /Chores when due/ }))
     expect(update).toHaveBeenLastCalledWith({ remindChoresDue: true })
     await user.click(screen.getByRole('button', { name: 'Play test sound' }))
-    expect(chime).toHaveBeenCalled()
+    expect(chime).toHaveBeenLastCalledWith(0.6)
+  })
+
+  it('saves the volume once the slider stops, and plays a sample at it', () => {
+    vi.useFakeTimers()
+    try {
+      const update = vi.fn(async () => undefined)
+      const chime = vi.fn()
+      render(
+        <StaticSettings update={update} settings={{ reminderVolume: 40 }}>
+          <ReminderSettings chime={chime} />
+        </StaticSettings>,
+      )
+      const slider = screen.getByRole('slider', { name: /Volume/ })
+      expect(slider).toHaveValue('40')
+      fireEvent.change(slider, { target: { value: '55' } })
+      fireEvent.change(slider, { target: { value: '80' } })
+      expect(screen.getByText('80%')).toBeInTheDocument()
+      expect(update).not.toHaveBeenCalled()
+      act(() => vi.advanceTimersByTime(500))
+      expect(update).toHaveBeenCalledTimes(1)
+      expect(update).toHaveBeenCalledWith({ reminderVolume: 80 })
+      expect(chime).toHaveBeenCalledWith(0.8)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('hides the volume when the reminder sound is off', () => {
+    render(
+      <StaticSettings settings={{ reminderSound: false }}>
+        <ReminderSettings chime={vi.fn()} />
+      </StaticSettings>,
+    )
+    expect(screen.queryByRole('slider', { name: /Volume/ })).not.toBeInTheDocument()
   })
 })
